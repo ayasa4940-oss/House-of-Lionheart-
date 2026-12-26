@@ -3,786 +3,575 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>House of Lionheart | Royal Portal</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ margin:0;color:#eee4ce;
+ font-family:Georgia,"Times New Roman",serif;
+ background:#050611;overflow-x:hidden
 }
-
-html {
-  scroll-behavior: auto;
+.cosmos{
+ position:fixed;inset:0;z-index:0;pointer-events:none;
+ background:
+ radial-gradient(ellipse at 50% 45%,rgba(62,54,111,.32),transparent 48%),
+ radial-gradient(ellipse at 15% 65%,rgba(33,67,128,.3),transparent 40%),
+ radial-gradient(ellipse at 85% 25%,rgba(105,49,120,.27),transparent 42%),
+ #050611
 }
-
-body {
-  margin: 0;
-  color: #eee4ce;
-  font-family: Georgia, "Times New Roman", serif;
-  background: #050611;
-  overflow-x: hidden;
+.stars{
+ position:absolute;inset:0;opacity:.8;
+ background-image:
+ radial-gradient(2px 2px at 30px 40px,#fff 95%,transparent),
+ radial-gradient(2px 2px at 130px 170px,#fff 95%,transparent),
+ radial-gradient(1px 1px at 220px 80px,#dce6ff 95%,transparent),
+ radial-gradient(2px 2px at 300px 240px,#fff 95%,transparent);
+ background-size:450px 300px
 }
-
-/* =================================
-   ROYAL COSMIC BACKGROUND
-================================= */
-
-.cosmos {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at 50% 45%,
-      rgba(62, 54, 111, .32), transparent 48%),
-    radial-gradient(ellipse at 15% 65%,
-      rgba(33, 67, 128, .30), transparent 40%),
-    radial-gradient(ellipse at 85% 25%,
-      rgba(105, 49, 120, .27), transparent 42%),
-    #050611;
+.planet{
+ position:absolute;border-radius:50%;
+ box-shadow:inset -20px -15px 35px #0009,0 0 45px #7085d233
 }
-
-/* GALAXY / MILKY WAY */
-
-.galaxy {
-  position: absolute;
-  width: 150%;
-  height: 85%;
-  top: 12%;
-  left: -25%;
-  transform: rotate(-22deg);
-  background:
-    radial-gradient(ellipse at center,
-      transparent 0%,
-      rgba(128, 112, 185, .13) 23%,
-      rgba(105, 130, 204, .20) 34%,
-      rgba(183, 157, 220, .15) 43%,
-      transparent 67%);
-  filter: blur(12px);
+.planet.one{
+ width:190px;height:190px;top:16%;right:-65px;
+ background:radial-gradient(circle at 32% 30%,#b4b0d7,#625c91 40%,#252847 75%)
 }
-
-.galaxy::after {
-  content: "";
-  position: absolute;
-  inset: 15% 0;
-  background:
-    linear-gradient(90deg,
-      transparent,
-      rgba(160, 175, 231, .10),
-      rgba(224, 199, 255, .23),
-      rgba(139, 158, 223, .12),
-      transparent);
-  filter: blur(22px);
+.planet.two{
+ width:105px;height:105px;top:57%;left:-40px;
+ background:radial-gradient(circle at 30% 30%,#d0b2a2,#795d7c 50%,#28213e)
 }
-
-/* STAR FIELDS */
-
-.stars,
-.stars::before,
-.stars::after {
-  position: absolute;
-  inset: 0;
-  content: "";
-  background-repeat: repeat;
+header,nav,main,footer{position:relative;z-index:2}
+header{
+ text-align:center;padding:42px 15px 32px;
+ background:#07081188;
+ border-bottom:1px solid #c4a05b77
 }
-
-.stars {
-  opacity: .95;
-  background-image:
-    radial-gradient(2px 2px at 30px 40px, #fff 95%, transparent),
-    radial-gradient(2px 2px at 130px 170px, #fff 95%, transparent),
-    radial-gradient(1px 1px at 220px 80px, #dce6ff 95%, transparent),
-    radial-gradient(2px 2px at 300px 240px, #fff 95%, transparent),
-    radial-gradient(1px 1px at 400px 120px, #fff 95%, transparent);
-  background-size: 450px 300px;
+.emblem{font-size:39px;letter-spacing:5px;color:#e4c77e}
+.subtitle{
+ margin-top:15px;color:#e0c77f;
+ font-size:11px;letter-spacing:5px
 }
-
-.stars::before {
-  opacity: .7;
-  background-image:
-    radial-gradient(1px 1px at 70px 100px, #fff 95%, transparent),
-    radial-gradient(2px 2px at 200px 30px, #e5d5ff 95%, transparent),
-    radial-gradient(1px 1px at 350px 200px, #fff 95%, transparent),
-    radial-gradient(2px 2px at 430px 90px, #fff 95%, transparent);
-  background-size: 520px 350px;
+header h1{
+ margin:15px 0;color:#f0dba6;
+ font-size:clamp(26px,5vw,43px);
+ letter-spacing:3px;font-weight:normal
 }
-
-.stars::after {
-  opacity: .5;
-  background-image:
-    radial-gradient(3px 3px at 100px 200px, #fff 95%, transparent),
-    radial-gradient(2px 2px at 280px 100px, #d5c9ff 95%, transparent),
-    radial-gradient(2px 2px at 400px 270px, #fff 95%, transparent);
-  background-size: 600px 400px;
+header p{font-size:13px}
+nav{
+ display:flex;justify-content:center;flex-wrap:wrap;
+ gap:15px 24px;padding:18px 10px;
+ background:#090911dd;border-bottom:1px solid #c4a05766;
+ position:sticky;top:0;backdrop-filter:blur(12px)
 }
-
-/* PLANETS */
-
-.planet {
-  position: absolute;
-  border-radius: 50%;
-  box-shadow:
-    inset -20px -15px 35px rgba(0,0,0,.7),
-    0 0 45px rgba(112, 133, 210, .25);
+nav a{
+ color:#ead8ae;text-decoration:none;
+ font-size:10px;letter-spacing:1px
 }
-
-.planet-one {
-  width: 190px;
-  height: 190px;
-  top: 16%;
-  right: -65px;
-  background:
-    radial-gradient(circle at 32% 30%,
-      #b4b0d7, #625c91 40%, #252847 75%);
+nav a:hover{color:white}
+main{width:min(1050px,92%);margin:auto}
+.hero{
+ text-align:center;padding:75px 22px;margin-top:25px;
+ background:#0d0c11bb;border:1px solid #c6a15b77;
+ backdrop-filter:blur(9px)
 }
-
-.planet-one::after {
-  content: "";
-  position: absolute;
-  width: 260px;
-  height: 65px;
-  top: 62px;
-  left: -35px;
-  border: 5px solid rgba(208, 190, 238, .45);
-  border-radius: 50%;
-  transform: rotate(-20deg);
+h2{color:#f0dba6;font-weight:normal}
+.hero h2{font-size:clamp(27px,5vw,38px)}
+.hero p{
+ max-width:680px;margin:20px auto;
+ line-height:1.9;font-size:14px
 }
-
-.planet-two {
-  width: 105px;
-  height: 105px;
-  top: 57%;
-  left: -40px;
-  background:
-    radial-gradient(circle at 30% 30%,
-      #d0b2a2, #795d7c 50%, #28213e);
-  box-shadow: 0 0 45px rgba(156, 105, 165, .25);
+.btn{
+ display:inline-block;margin-top:20px;padding:13px 25px;
+ color:#17120b;background:linear-gradient(120deg,#b18a3e,#f0d58a,#b18a3e);
+ text-decoration:none;font-size:11px;font-weight:bold
 }
-
-.planet-three {
-  width: 65px;
-  height: 65px;
-  top: 82%;
-  right: 10%;
-  background:
-    radial-gradient(circle at 30% 30%,
-      #b9d0d9, #4a6789 55%, #18213a);
+.section-title{
+ text-align:center;color:#f0dba6;
+ letter-spacing:3px;font-size:22px;
+ margin:55px 0 28px
 }
-
-/* CONTENT LAYER */
-
-header,
-nav,
-main,
-footer {
-  position: relative;
-  z-index: 2;
+.panel,.card,.treasury-card{
+ background:#191510e8;border:1px solid #a5824288;
+ padding:25px;margin-top:18px;
+ box-shadow:0 10px 30px #0005;
+ backdrop-filter:blur(10px)
 }
-
-/* HEADER */
-
-header {
-  text-align: center;
-  padding: 45px 15px 35px;
-  background: rgba(7, 8, 17, .38);
-  backdrop-filter: blur(3px);
-  border-bottom: 1px solid rgba(204, 174, 110, .45);
+.panel{text-align:center}
+.panel p{
+ color:#e5ddce;font-size:14px;line-height:1.9
 }
-
-.emblem {
-  font-size: 39px;
-  letter-spacing: 5px;
-  color: #e4c77e;
-  text-shadow: 0 0 20px rgba(220, 185, 100, .4);
+.states,.stats,.directory{
+ display:grid;grid-template-columns:repeat(3,1fr);gap:17px
 }
-
-.subtitle {
-  margin-top: 15px;
-  color: #e0c77f;
-  font-size: 11px;
-  letter-spacing: 6px;
+.card{text-align:center}
+.card h3{color:#f0dba6;font-weight:normal}
+.card p{font-size:13px;line-height:1.8;color:#e1d8c8}
+.card .symbol{font-size:38px}
+.registration{
+ max-width:620px;margin:20px auto;
+ background:#191510f2;border:1px solid #a88742;
+ padding:30px 24px
 }
-
-header h1 {
-  margin: 15px 0 10px;
-  color: #f0dba6;
-  font-size: clamp(26px, 5vw, 43px);
-  letter-spacing: 3px;
-  text-shadow: 0 2px 12px #000;
-  font-weight: normal;
+.registration h3{text-align:center;color:#f0dba6;font-weight:normal}
+.registration p{text-align:center;font-size:13px;line-height:1.8}
+label{
+ display:block;color:#e8d19b;font-size:12px;
+ margin:20px 0 8px
 }
-
-.ornament {
-  color: #d3ad65;
-  letter-spacing: 5px;
-  margin: 17px 0;
+input,select,textarea{
+ width:100%;padding:13px;background:#100e0d;
+ border:1px solid #80652e;color:#f0e4c7;
+ font-family:inherit;font-size:14px
 }
-
-header p {
-  color: #eee5d3;
-  font-size: 13px;
-  text-shadow: 0 2px 5px #000;
+button{
+ padding:13px 18px;border:0;cursor:pointer;
+ color:#17120b;font-weight:bold;
+ background:linear-gradient(120deg,#b18a3e,#f0d58a,#b18a3e)
 }
-
-/* NAVIGATION */
-
-nav {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 15px 27px;
-  padding: 18px 10px;
-  background: rgba(9, 9, 17, .78);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(196, 160, 87, .4);
+.registration button{width:100%;margin-top:22px}
+button:disabled{opacity:.5;cursor:wait}
+.stats{grid-template-columns:repeat(2,1fr)}
+.stat{
+ background:#17140f;padding:22px;
+ border:1px solid #a5824288;text-align:center
 }
-
-nav a {
-  color: #ead8ae;
-  text-decoration: none;
-  font-size: 11px;
-  letter-spacing: 1.5px;
+.stat small{display:block;color:#cbbb9b;font-size:11px}
+.stat strong{
+ display:block;margin-top:12px;
+ color:#f0dba6;font-size:clamp(18px,4vw,25px)
 }
-
-nav a:hover {
-  color: #fff2c7;
+.income{color:#a8d5a0!important}
+.expense{color:#e6a09a!important}
+.transaction{
+ padding:16px 12px;border-bottom:1px solid #80652e66;
+ display:flex;justify-content:space-between;
+ align-items:center;gap:12px;font-size:13px
 }
-
-/* MAIN */
-
-main {
-  width: min(1050px, 92%);
-  margin: auto;
+.transaction small{display:block;color:#bdb09b;margin-top:6px}
+.transaction strong{white-space:nowrap}
+.member{
+ background:#100e0d;padding:18px;
+ border:1px solid #80652e;margin-bottom:12px
 }
-
-.hero {
-  text-align: center;
-  padding: 85px 22px;
-  margin-top: 25px;
-  background: rgba(13, 12, 17, .67);
-  backdrop-filter: blur(9px);
-  border: 1px solid rgba(198, 161, 91, .45);
-  box-shadow: 0 15px 45px rgba(0,0,0,.25);
+.member h3{margin:0 0 10px;color:#f0dba6;font-weight:normal}
+.member a{color:#e4c77e;font-size:12px;word-break:break-all}
+.role{font-size:10px;color:#d9bc76;letter-spacing:1px}
+.empty{text-align:center;color:#bdb09b;padding:22px;font-size:13px}
+#formMessage{display:none;margin-top:15px;font-size:13px;line-height:1.7}
+footer{
+ text-align:center;padding:40px 15px;margin-top:55px;
+ background:#06070eee;border-top:1px solid #8d6e32;
+ color:#e4ca88
 }
-
-.hero h2 {
-  color: #f0dba6;
-  font-size: clamp(27px, 5vw, 38px);
-  font-weight: normal;
-  text-shadow: 0 2px 8px #000;
-}
-
-.hero p {
-  max-width: 680px;
-  margin: 20px auto;
-  color: #f0e8da;
-  font-size: 14px;
-  line-height: 1.9;
-  text-shadow: 0 2px 5px #000;
-}
-
-.btn {
-  display: inline-block;
-  margin-top: 20px;
-  padding: 13px 25px;
-  color: #17120b;
-  background: linear-gradient(120deg,#b18a3e,#f0d58a,#b18a3e);
-  text-decoration: none;
-  font-size: 11px;
-  font-weight: bold;
-  letter-spacing: 1.5px;
-}
-
-/* SECTION TITLES */
-
-.section-title {
-  text-align: center;
-  color: #f0dba6;
-  letter-spacing: 3px;
-  font-size: 22px;
-  margin: 55px 0 28px;
-  text-shadow: 0 2px 8px #000;
-}
-
-/* STATES */
-
-.states {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
-}
-
-.card {
-  background: rgba(25, 21, 19, .89);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(173, 137, 69, .6);
-  padding: 30px 20px;
-  text-align: center;
-  box-shadow: 0 10px 30px rgba(0,0,0,.3);
-}
-
-.card .symbol {
-  font-size: 42px;
-  filter: drop-shadow(0 0 9px rgba(220,190,120,.3));
-}
-
-.card h3 {
-  color: #f0dba6;
-  font-size: 19px;
-  font-weight: normal;
-  line-height: 1.4;
-}
-
-.card p {
-  color: #e1d8c8;
-  font-size: 13px;
-  line-height: 1.8;
-  min-height: 65px;
-}
-
-.card a {
-  display: inline-block;
-  margin-top: 12px;
-  color: #e3c47e;
-  font-size: 11px;
-  letter-spacing: 1px;
-  text-decoration: none;
-  border-bottom: 1px solid #a9894b;
-  padding-bottom: 5px;
-}
-
-/* ADMINISTRATION AND MEMBERSHIP */
-
-.panel {
-  background: rgba(26, 22, 19, .89);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(165, 130, 66, .55);
-  padding: 30px;
-  margin-top: 22px;
-  text-align: center;
-  box-shadow: 0 10px 30px rgba(0,0,0,.3);
-}
-
-.panel h3 {
-  color: #f0dba6;
-  font-size: 20px;
-  font-weight: normal;
-  line-height: 1.5;
-}
-
-.panel p {
-  max-width: 750px;
-  margin: auto;
-  color: #e5ddce;
-  font-size: 14px;
-  line-height: 1.9;
-}
-
-/* REGISTRATION */
-
-.registration {
-  max-width: 620px;
-  margin: 22px auto 0;
-  background: rgba(25, 21, 19, .94);
-  backdrop-filter: blur(12px);
-  border: 1px solid #a88742;
-  padding: 32px 25px;
-  box-shadow: 0 15px 40px rgba(0,0,0,.4);
-}
-
-.registration h3 {
-  text-align: center;
-  color: #f0dba6;
-  letter-spacing: 2px;
-  font-weight: normal;
-}
-
-.registration p {
-  text-align: center;
-  color: #e0d7c6;
-  font-size: 13px;
-  line-height: 1.8;
-}
-
-.registration label {
-  display: block;
-  color: #e8d19b;
-  font-size: 12px;
-  letter-spacing: 1px;
-  margin: 22px 0 9px;
-}
-
-.registration input {
-  width: 100%;
-  padding: 14px;
-  background: #100e0d;
-  border: 1px solid #80652e;
-  color: #f0e4c7;
-  font-family: inherit;
-  font-size: 14px;
-  outline: none;
-  border-radius: 2px;
-}
-
-.registration input:focus {
-  border-color: #e4c77e;
-}
-
-.registration input::placeholder {
-  color: #a39a89;
-}
-
-.registration button {
-  width: 100%;
-  margin-top: 25px;
-  padding: 15px;
-  color: #16120a;
-  background: linear-gradient(120deg,#b18a3e,#f0d58a,#b18a3e);
-  border: 0;
-  font-family: inherit;
-  font-weight: bold;
-  letter-spacing: 1px;
-  cursor: pointer;
-}
-
-.registration button:disabled {
-  opacity: .6;
-  cursor: wait;
-}
-
-#formMessage {
-  display: none;
-  margin-top: 18px;
-  padding: 12px;
-  text-align: center;
-  font-size: 13px;
-  line-height: 1.7;
-}
-
-/* FOOTER */
-
-footer {
-  text-align: center;
-  padding: 40px 15px;
-  margin-top: 55px;
-  background: rgba(6, 7, 14, .9);
-  border-top: 1px solid #8d6e32;
-  color: #e4ca88;
-}
-
-footer .emblem {
-  font-size: 36px;
-}
-
-footer strong {
-  letter-spacing: 3px;
-  font-size: 14px;
-}
-
-footer p {
-  color: #d1bd91;
-  font-size: 11px;
-  letter-spacing: 2px;
-}
-
-footer small {
-  display: block;
-  margin-top: 20px;
-  color: #b8b0a2;
-}
-
-/* MOBILE */
-
-@media(max-width: 760px) {
-  .states {
-    grid-template-columns: 1fr;
-  }
-
-  .card p {
-    min-height: 0;
-  }
-
-  .hero {
-    padding: 55px 17px;
-  }
-
-  .registration {
-    padding: 25px 18px;
-  }
-
-  nav {
-    gap: 15px;
-  }
-
-  nav a {
-    font-size: 10px;
-  }
-
-  .planet-one {
-    width: 130px;
-    height: 130px;
-    right: -65px;
-  }
-
-  .planet-one::after {
-    width: 180px;
-    height: 45px;
-    top: 43px;
-    left: -25px;
-  }
-
-  .planet-two {
-    width: 75px;
-    height: 75px;
-  }
-
-  .planet-three {
-    width: 45px;
-    height: 45px;
-  }
+footer p{font-size:11px;letter-spacing:2px}
+footer small{display:block;margin-top:20px;color:#b8b0a2}
+@media(max-width:760px){
+ .states,.directory{grid-template-columns:1fr}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .hero{padding:50px 17px}
+ nav{gap:13px}
+ .transaction{align-items:flex-start}
 }
 </style>
 </head>
 
 <body>
 
-<!-- COSMIC BACKGROUND -->
 <div class="cosmos" aria-hidden="true">
-  <div class="galaxy"></div>
-  <div class="stars"></div>
-  <div class="planet planet-one"></div>
-  <div class="planet planet-two"></div>
-  <div class="planet planet-three"></div>
+ <div class="stars"></div>
+ <div class="planet one"></div>
+ <div class="planet two"></div>
 </div>
 
 <header id="home">
-  <div class="emblem">🏯 ♛ 🦁 ♛ 🏯</div>
-  <div class="subtitle">THE ROYAL HOUSE</div>
-  <h1>HOUSE OF LIONHEART</h1>
-  <div class="ornament">━━━━ ✦ ━━━━</div>
-  <p>Central Sovereign Administration &amp; Royal Portal</p>
+ <div class="emblem">🏯 ♛ 🦁 ♛ 🏯</div>
+ <div class="subtitle">THE ROYAL HOUSE</div>
+ <h1>HOUSE OF LIONHEART</h1>
+ <div class="emblem">━━━━ ✦ ━━━━</div>
+ <p>Central Sovereign Administration &amp; Royal Portal</p>
 </header>
 
 <nav>
-  <a href="#home">HOME</a>
-  <a href="#states">THE STATES</a>
-  <a href="#government">GOVERNMENT</a>
-  <a href="#membership">MEMBERSHIP</a>
-  <a href="#registration">REGISTER</a>
+ <a href="#home">HOME</a>
+ <a href="#states">THE STATES</a>
+ <a href="#government">GOVERNMENT</a>
+ <a href="#membership">MEMBERSHIP</a>
+ <a href="#directory">MEMBERS</a>
+ <a href="#treasury">TREASURY</a>
+ <a href="#registration">REGISTER</a>
 </nav>
 
 <main>
 
 <section class="hero">
-  <div class="subtitle">WELCOME TO THE ROYAL HOUSE</div>
-
-  <h2>One House. United Under Lionheart.</h2>
-
-  <div class="ornament">✦ ━━━━━ ✦</div>
-
-  <p>
-    House of Lionheart merupakan pusat administrasi
-    dan koordinasi seluruh sovereign states yang berada
-    di bawah satu naungan. Sebuah kesatuan yang dibangun
-    atas kehormatan, kepemimpinan dan kemakmuran.
-  </p>
-
-  <a class="btn" href="#states">EXPLORE THE STATES</a>
+ <div class="subtitle">WELCOME TO THE ROYAL HOUSE</div>
+ <h2>One House. United Under Lionheart.</h2>
+ <div class="emblem">✦ ━━━━━ ✦</div>
+ <p>
+  House of Lionheart merupakan pusat administrasi
+  dan koordinasi seluruh sovereign states yang berada
+  di bawah satu naungan. Sebuah kesatuan yang dibangun
+  atas kehormatan, kepemimpinan dan kemakmuran.
+ </p>
+ <a class="btn" href="#states">EXPLORE THE HOUSE</a>
 </section>
 
-<h2 class="section-title" id="states">
-  THE STATES OF LIONHEART
-</h2>
+<h2 class="section-title" id="states">THE STATES OF LIONHEART</h2>
 
 <section class="states">
-
-  <article class="card">
-    <div class="symbol">⛩️</div>
-    <h3>Istana Nusavalon</h3>
-    <p>Royal administration and state information portal.</p>
-    <a href="#registration">ENTER STATE →</a>
-  </article>
-
-  <article class="card">
-    <div class="symbol">⛩️</div>
-    <h3>Holy Nusavalon Empire</h3>
-    <p>Imperial administration and state information portal.</p>
-    <a href="#registration">ENTER STATE →</a>
-  </article>
-
-  <article class="card">
-    <div class="symbol">⛩️</div>
-    <h3>Holy Shogunate Nusavalon</h3>
-    <p>Shogunate administration, five regions and diamond industry.</p>
-    <a href="#registration">ENTER STATE →</a>
-  </article>
-
+ <article class="card">
+  <div class="symbol">⛩️</div>
+  <h3>Istana Nusavalon</h3>
+  <p>Royal administration and state information portal.</p>
+ </article>
+ <article class="card">
+  <div class="symbol">⛩️</div>
+  <h3>Holy Nusavalon Empire</h3>
+  <p>Imperial administration and state information portal.</p>
+ </article>
+ <article class="card">
+  <div class="symbol">⛩️</div>
+  <h3>Holy Shogunate Nusavalon</h3>
+  <p>Shogunate administration, regions and diamond industry.</p>
+ </article>
 </section>
 
-<h2 class="section-title" id="government">
-  THE ROYAL ADMINISTRATION
-</h2>
+<h2 class="section-title" id="government">THE ROYAL ADMINISTRATION</h2>
 
 <section class="panel">
-  <h3>Three Sovereign States. One Royal House.</h3>
-  <p>
-    The Central Council serves as the highest coordinating
-    authority of House of Lionheart.
-    Each state maintains its own administration and
-    internal governance, while the Council oversees
-    unity, coordination and shared interests.
-  </p>
+ <h3>One Royal House. Shared Sovereignty.</h3>
+ <p>
+  The Central Council serves as the coordinating authority
+  of House of Lionheart. Each state maintains its own
+  administration and internal governance, while the Council
+  oversees unity, coordination and shared interests.
+ </p>
 </section>
 
-<h2 class="section-title" id="membership">
-  ROYAL MEMBERSHIP
-</h2>
+<h2 class="section-title" id="membership">ROYAL MEMBERSHIP</h2>
 
 <section class="panel">
-  <h3>One House. Unified Membership.</h3>
-  <p>
-    Membership is registered through the official
-    Diplomacia game identity. Every applicant must
-    provide their game username and profile link.
-  </p>
+ <h3>One House. Unified Membership.</h3>
+ <p>
+  Membership is registered through the official Diplomacia
+  game identity. Applicants provide their game username
+  and profile link. Approved members are automatically
+  listed in the Official Member Directory.
+ </p>
 </section>
 
-<h2 class="section-title" id="registration">
-  ROYAL MEMBERSHIP REGISTRATION
-</h2>
+<h2 class="section-title" id="directory">OFFICIAL MEMBER DIRECTORY</h2>
+
+<section class="panel">
+ <p>Daftar anggota resmi House of Lionheart.</p>
+ <div id="memberList" class="directory">
+  <div class="empty">Memuat daftar anggota...</div>
+ </div>
+</section>
+
+<h2 class="section-title" id="treasury">♛ ROYAL TREASURY ♛</h2>
+
+<section class="treasury-card">
+ <div style="text-align:center">
+  <h2>House of Lionheart Treasury</h2>
+  <p style="font-size:12px;color:#cbbb9b">
+   OFFICIAL FINANCIAL TRANSPARENCY REPORT
+  </p>
+ </div>
+
+ <div class="stats">
+  <div class="stat">
+   <small>TOTAL BALANCE</small>
+   <strong id="balance">Memuat...</strong>
+  </div>
+  <div class="stat">
+   <small>TOTAL INCOME</small>
+   <strong class="income" id="totalIncome">—</strong>
+  </div>
+  <div class="stat">
+   <small>TOTAL EXPENSE</small>
+   <strong class="expense" id="totalExpense">—</strong>
+  </div>
+  <div class="stat">
+   <small>TOTAL TRANSACTIONS</small>
+   <strong id="totalTransactions">—</strong>
+  </div>
+ </div>
+
+ <h3 style="color:#f0dba6;margin-top:35px;font-weight:normal">
+  FINANCIAL TRANSACTION HISTORY
+ </h3>
+
+ <div id="transactionList">
+  <div class="empty">Memuat riwayat transaksi...</div>
+ </div>
+
+ <p style="font-size:11px;color:#bdb09b;text-align:center;margin-top:25px">
+  Financial records are maintained by the Royal Administration.
+ </p>
+ <p id="treasuryUpdated" style="font-size:11px;color:#bdb09b;text-align:center"></p>
+</section>
+
+<h2 class="section-title" id="registration">ROYAL MEMBERSHIP REGISTRATION</h2>
 
 <section class="registration">
+ <h3>♛ MEMBER APPLICATION ♛</h3>
+ <p>
+  Daftarkan identitas akun Diplomacia kamu
+  untuk bergabung dengan House of Lionheart.
+ </p>
 
-  <h3>♛ MEMBER APPLICATION ♛</h3>
+ <form id="registrationForm">
+  <label for="gameUsername">NAMA AKUN GAME DIPLOMACIA *</label>
+  <input
+   type="text" id="gameUsername"
+   minlength="2" maxlength="40"
+   placeholder="Masukkan nama akun game" required
+  >
 
-  <p>
-    Daftarkan identitas akun Diplomacia kamu
-    untuk bergabung dengan House of Lionheart.
-  </p>
+  <label for="gameProfile">LINK PROFIL AKUN GAME *</label>
+  <input
+   type="url" id="gameProfile"
+   placeholder="https://..." required
+  >
 
-  <form id="registrationForm">
-
-    <label for="gameUsername">
-      NAMA AKUN GAME DIPLOMACIA *
-    </label>
-
-    <input
-      type="text"
-      id="gameUsername"
-      name="gameUsername"
-      placeholder="Masukkan nama akun game"
-      minlength="2"
-      maxlength="40"
-      required
-    >
-
-    <label for="gameProfile">
-      LINK PROFIL AKUN GAME *
-    </label>
-
-    <input
-      type="url"
-      id="gameProfile"
-      name="gameProfile"
-      placeholder="https://..."
-      required
-    >
-
-    <button type="submit" id="submitButton">
-      SUBMIT MEMBERSHIP APPLICATION
-    </button>
-
-    <div id="formMessage" role="status" aria-live="polite"></div>
-
-  </form>
+  <button type="submit" id="submitButton">
+   SUBMIT MEMBERSHIP APPLICATION
+  </button>
+  <div id="formMessage" role="status" aria-live="polite"></div>
+ </form>
 </section>
 
 </main>
 
 <footer>
-  <div class="emblem">🦁</div>
-  <strong>HOUSE OF LIONHEART</strong>
-  <p>HONOUR · SOVEREIGNTY · PROSPERITY</p>
-  <small>Official Royal Portal © 2026</small>
+ <div class="emblem">🦁</div>
+ <strong>HOUSE OF LIONHEART</strong>
+ <p>HONOUR · SOVEREIGNTY · PROSPERITY</p>
+ <small>Official Royal Portal © 2026</small>
 </footer>
 
 <script type="module">
 import { supabase } from './supabase.js';
 
-const form = document.getElementById('registrationForm');
-const button = document.getElementById('submitButton');
-const message = document.getElementById('formMessage');
+const $ = id => document.getElementById(id);
 
-form.addEventListener('submit', async function(event) {
-  event.preventDefault();
+const rupiah = value =>
+ new Intl.NumberFormat('id-ID',{
+  style:'currency',
+  currency:'IDR',
+  maximumFractionDigits:0
+ }).format(Number(value || 0));
 
-  const username = document
-    .getElementById('gameUsername')
-    .value.trim();
+/* =================================
+   OFFICIAL MEMBER DIRECTORY
+================================= */
 
-  const profile = document
-    .getElementById('gameProfile')
-    .value.trim();
+async function loadMembers(){
+ const container = $('memberList');
 
-  if (!username || !profile) {
-    message.style.display = 'block';
-    message.textContent = 'Semua kolom wajib diisi.';
-    message.style.color = '#ffaaaa';
-    return;
+ try{
+  const {data,error} = await supabase
+   .from('member_directory')
+   .select('game_account_name,game_account_url,role')
+   .order('game_account_name',{ascending:true});
+
+  if(error) throw error;
+
+  if(!data || data.length===0){
+   container.innerHTML='<div class="empty">Belum ada anggota resmi.</div>';
+   return;
   }
 
-  let profileURL;
+  container.innerHTML=data.map(member=>`
+   <article class="member">
+    <h3>${escapeHTML(member.game_account_name)}</h3>
+    <div class="role">${escapeHTML(member.role.toUpperCase())}</div>
+    <p><a href="${safeURL(member.game_account_url)}"
+       target="_blank" rel="noopener noreferrer">
+       VIEW DIPLOMACIA PROFILE ↗
+    </a></p>
+   </article>
+  `).join('');
 
-  try {
-    profileURL = new URL(profile);
+ }catch(error){
+  console.error(error);
+  container.innerHTML='<div class="empty">Gagal memuat daftar anggota.</div>';
+ }
+}
 
-    if (!['https:', 'http:'].includes(profileURL.protocol)) {
-      throw new Error('Invalid URL');
-    }
-  } catch {
-    message.style.display = 'block';
-    message.textContent = 'Link profil tidak valid.';
-    message.style.color = '#ffaaaa';
-    return;
+/* =================================
+   ROYAL TREASURY
+================================= */
+
+async function loadTreasury(){
+ const container=$('transactionList');
+
+ try{
+  const {data,error}=await supabase
+   .from('treasury_transactions')
+   .select('id,transaction_type,category,description,amount,transaction_date')
+   .order('transaction_date',{ascending:false})
+   .order('created_at',{ascending:false});
+
+  if(error) throw error;
+
+  const transactions=data || [];
+
+  let income=0;
+  let expense=0;
+
+  transactions.forEach(item=>{
+   if(item.transaction_type==='income'){
+    income+=Number(item.amount);
+   }else{
+    expense+=Number(item.amount);
+   }
+  });
+
+  $('balance').textContent=rupiah(income-expense);
+  $('totalIncome').textContent=rupiah(income);
+  $('totalExpense').textContent=rupiah(expense);
+  $('totalTransactions').textContent=transactions.length;
+
+  if(transactions.length===0){
+   container.innerHTML='<div class="empty">Belum ada transaksi keuangan yang tercatat.</div>';
+  }else{
+   container.innerHTML=transactions.map(item=>{
+    const isIncome=item.transaction_type==='income';
+    return `
+     <div class="transaction">
+      <div>
+       <strong>${escapeHTML(item.description)}</strong>
+       <small>
+        ${escapeHTML(item.category)}
+        · ${escapeHTML(item.transaction_date)}
+       </small>
+      </div>
+      <strong class="${isIncome?'income':'expense'}">
+       ${isIncome?'+':'−'}${rupiah(item.amount)}
+      </strong>
+     </div>
+    `;
+   }).join('');
   }
 
-  button.disabled = true;
-  button.textContent = 'SENDING...';
-  message.style.display = 'none';
+  $('treasuryUpdated').textContent=
+   'Last updated: '+new Date().toLocaleString('id-ID');
 
-  try {
-    const { error } = await supabase
-      .from('member_applications')
-      .insert([{
-        game_username: username,
-        game_profile_url: profileURL.href
-      }]);
+ }catch(error){
+  console.error(error);
+  $('balance').textContent='Unavailable';
+  $('totalIncome').textContent='—';
+  $('totalExpense').textContent='—';
+  $('totalTransactions').textContent='—';
+  container.innerHTML='<div class="empty">Gagal memuat laporan keuangan. Periksa konfigurasi Supabase.</div>';
+ }
+}
 
-    if (error) throw error;
+function escapeHTML(value){
+ return String(value ?? '').replace(/[&<>"']/g,char=>({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ })[char]);
+}
 
-    message.style.display = 'block';
-    message.textContent =
-      'Pendaftaran berhasil dikirim! Menunggu persetujuan administrator.';
+function safeURL(value){
+ try{
+  const url=new URL(value);
+  if(!['https:','http:'].includes(url.protocol)) return '#';
+  return url.href;
+ }catch{
+  return '#';
+ }
+}
 
-    message.style.color = '#e5d095';
-    form.reset();
+/* =================================
+   MEMBERSHIP REGISTRATION
+================================= */
 
-  } catch (error) {
-    console.error(error);
+const form=$('registrationForm');
+const button=$('submitButton');
+const message=$('formMessage');
 
-    message.style.display = 'block';
-    message.textContent =
-      'Pendaftaran gagal. Periksa koneksi dan konfigurasi database.';
+form.addEventListener('submit',async event=>{
+ event.preventDefault();
 
-    message.style.color = '#ffaaaa';
+ const username=$('gameUsername').value.trim();
+ const profile=$('gameProfile').value.trim();
 
-  } finally {
-    button.disabled = false;
-    button.textContent = 'SUBMIT MEMBERSHIP APPLICATION';
+ let profileURL;
+
+ try{
+  profileURL=new URL(profile);
+  if(!['https:','http:'].includes(profileURL.protocol)){
+   throw new Error('Invalid URL');
   }
+ }catch{
+  showMessage('Link profil tidak valid.','error');
+  return;
+ }
+
+ if(username.length<2 || username.length>40){
+  showMessage('Nama akun harus terdiri dari 2–40 karakter.','error');
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent='SENDING...';
+ message.style.display='none';
+
+ try{
+  const {error}=await supabase
+   .from('member_applications')
+   .insert([{
+    game_username:username,
+    game_profile_url:profileURL.href
+   }]);
+
+  if(error) throw error;
+
+  showMessage(
+   'Pendaftaran berhasil dikirim! Silakan menunggu persetujuan administrator.',
+   'success'
+  );
+
+  form.reset();
+
+ }catch(error){
+  console.error(error);
+  showMessage(
+   'Pendaftaran gagal. Silakan periksa koneksi dan coba kembali.',
+   'error'
+  );
+ }finally{
+  button.disabled=false;
+  button.textContent='SUBMIT MEMBERSHIP APPLICATION';
+ }
 });
-</script>
 
+function showMessage(text,type){
+ message.style.display='block';
+ message.textContent=text;
+ message.style.color=type==='success'?'#e5d095':'#ffaaaa';
+}
+
+/* INITIAL LOAD */
+
+loadMembers();
+loadTreasury();
+
+/* Refresh financial and member data periodically */
+
+setInterval(loadTreasury,60000);
+setInterval(loadMembers,60000);
+
+</script>
 </body>
 </html>
