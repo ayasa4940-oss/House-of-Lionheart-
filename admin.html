@@ -844,4 +844,77 @@ async function deleteTreasury(item){
   if(!confirm(
     'Yakin ingin menghapus transaksi ini?\n\n'+
     item.category+'\n'+formatRupiah(item.amount)
-  
+  )){
+    return;
+  }
+
+  try{
+
+    const {error} = await supabase
+      .from('treasury_transactions')
+      .delete()
+      .eq('id',item.id);
+
+    if(error) throw error;
+
+    alert('Transaksi berhasil dihapus.');
+    await loadTreasury();
+
+  }catch(error){
+    showError(error);
+  }
+}
+
+/* =================================
+   EVENT LISTENERS
+================================= */
+
+$('treasuryForm').addEventListener(
+  'submit',
+  saveTreasury
+);
+
+$('refresh').addEventListener(
+  'click',
+  refreshData
+);
+
+$('logout').addEventListener(
+  'click',
+  async()=>{
+    if(!confirm('Keluar dari akun administrator?')){
+      return;
+    }
+
+    try{
+      await supabase.auth.signOut();
+      window.location.href = './login.html';
+
+    }catch(error){
+      showError(error);
+    }
+  }
+);
+
+/* =================================
+   AUTH STATE
+================================= */
+
+supabase.auth.onAuthStateChange(
+  (event,session)=>{
+    if(event === 'SIGNED_OUT'){
+      window.location.href = './login.html';
+    }
+  }
+);
+
+/* =================================
+   START ADMIN DASHBOARD
+================================= */
+
+checkAdmin();
+
+</script>
+</body>
+</html>
+
