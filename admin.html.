@@ -9,55 +9,198 @@
 *{box-sizing:border-box}
 body{margin:0;background:#08070b;color:#ead9ad;font-family:Georgia,serif}
 header{text-align:center;padding:35px 15px;background:#17120d;border-bottom:1px solid #b18a3e}
-h1,h2{color:#e9ca82;font-weight:normal}
+h1,h2,h3{color:#e9ca82;font-weight:normal}
 main{width:min(1000px,92%);margin:35px auto}
 .panel{background:#191510;border:1px solid #96743a;padding:24px;margin-bottom:25px}
-input{width:100%;padding:12px;margin:8px 0 15px;background:#090909;color:#fff;border:1px solid #96743a}
+.application,.member{padding:16px;border:1px solid #6c542d;margin:12px 0;background:#100e0b;overflow-wrap:anywhere}
 button{padding:11px 18px;border:0;background:#d4b36b;color:#17110a;font-weight:bold;cursor:pointer;margin:5px}
-button:disabled{opacity:.5;cursor:wait}
-.application,.member{padding:16px;border:1px solid #6c542d;margin:12px 0;background:#100e0b}
 a{color:#e8c779}
 #message{margin:12px 0}
+.hidden{display:none}
 </style>
 </head>
 <body>
+
 <header>
 <div>🏯 ♛ 🦁 ♛ 🏯</div>
 <h1>HOUSE OF LIONHEART</h1>
 <p>ROYAL CENTRAL ADMINISTRATION</p>
 </header>
+
 <main>
+<div id="message" class="panel">Membuka administrasi...</div>
+
+<div id="dashboard" class="hidden">
+
 <section class="panel">
-<h2>Administrator Access</h2>
-<p>Masukkan kunci akses admin.</p>
-<input id="adminKey" type="password" placeholder="Admin access key">
-<button id="connectButton">ACCESS ADMIN PANEL</button>
-<div id="message" role="status"></div>
+<h2>Administration Dashboard</h2>
+<p>Welcome, Administrator of House of Lionheart.</p>
+<button id="refreshButton">REFRESH DATA</button>
 </section>
 
 <section class="panel">
 <h2>Membership Applications</h2>
-<div id="applications">Menunggu akses administrator.</div>
+<div id="applications">Memuat...</div>
 </section>
 
 <section class="panel">
 <h2>Official Member Directory</h2>
-<div id="members">Menunggu akses administrator.</div>
+<div id="members">Memuat...</div>
 </section>
+
+</div>
 </main>
 
 <script type="module">
 import { supabase } from './supabase.js';
 
-const keyInput=document.getElementById('adminKey');
-const message=document.getElementById('message');
-const applications=document.getElementById('applications');
-const members=document.getElementById('members');
+const message = document.getElementById('message');
+const dashboard = document.getElementById('dashboard');
+const applications = document.getElementById('applications');
+const members = document.getElementById('members');
 
-document.getElementById('connectButton').addEventListener('click',async()=>{
-  message.textContent='Panel admin memerlukan backend terverifikasi.';
-  message.style.color='#e8c779';
+async function startAdmin(){
+
+    const {data:{session}} = await supabase.auth.getSession();
+
+    if(!session){
+        message.textContent =
+        'Akun belum dikenali. Silakan akses menggunakan sesi akun yang sudah terverifikasi.';
+        return;
+    }
+
+    const {data:profile,error} = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id',session.user.id)
+        .single();
+
+    if(error || profile?.role !== 'admin'){
+        message.textContent = 'Akses administrasi khusus admin.';
+        return;
+    }
+
+    message.classList.add('hidden');
+    dashboard.classList.remove('hidden');
+
+    await loadApplications();
+    await loadMembers();
+}
+
+async function loadApplications(){
+
+    const {data,error} = await supabase
+        .from('member_applications')
+        .select('id,game_username,game_profile_url,status,created_at')
+        .eq('status','pending')
+        .order('created_at',{ascending:true});
+
+    applications.replaceChildren();
+
+    if(error){
+        applications.textContent='Gagal memuat pendaftaran.';
+        return;
+    }
+
+    if(!data.length){
+        applications.textContent='Belum ada pendaftaran baru.';
+        return;
+    }
+
+    data.forEach(app=>{
+
+        const card=document.createElement('div');
+        card.className='application';
+
+        const name=document.createElement('h3');
+        name.textContent=app.game_username;
+
+        const link=document.createElement('a');
+        link.href=app.game_profile_url;
+        link.target='_blank';
+        link.rel='noopener noreferrer';
+        link.textContent='Lihat Profil Game';
+
+        const approve=document.createElement('button');
+        approve.textContent='APPROVE';
+        approve.onclick=()=>approveMember(app.id,approve);
+
+        card.append(name,link,document.createElement('br'),approve);
+        applications.appendChild(card);
+    });
+}
+
+async function loadMembers(){
+
+    const {data,error}=await supabase
+        .from('member_directory')
+        .select('game_account_name,game_account_url,role');
+
+    members.replaceChildren();
+
+    if(error){
+        members.textContent='Gagal memuat direktori.';
+        return;
+    }
+
+    if(!data.length){
+        members.textContent='Belum ada anggota resmi.';
+        return;
+    }
+
+    data.forEach(member=>{
+
+        const card=document.createElement('div');
+        card.className='member';
+
+        const name=document.createElement('h3');
+        name.textContent=member.game_account_name;
+
+        const role=document.createElement('p');
+        role.textContent='Role: '+member.role;
+
+        const link=document.createElement('a');
+        link.href=member.game_account_url;
+        link.target='_blank';
+        link.rel='noopener noreferrer';
+        link.textContent='Lihat Profil Game';
+
+        card.append(name,role,link);
+        members.appendChild(card);
+    });
+}
+
+async function approveMember(id,button){
+
+    if(!confirm('Setujui pendaftaran anggota ini?')) return;
+
+    button.disabled=true;
+
+    const {data,error}=await supabase.rpc(
+        'approve_member_application',
+        {application_id:id}
+    );
+
+    button.disabled=false;
+
+    if(error){
+        alert('Gagal: '+error.message);
+        return;
+    }
+
+    alert(data);
+    await loadApplications();
+    await loadMembers();
+}
+
+document.getElementById('refreshButton')
+.addEventListener('click',async()=>{
+    await loadApplications();
+    await loadMembers();
 });
+
+startAdmin();
+
 </script>
 </body>
 </html>
