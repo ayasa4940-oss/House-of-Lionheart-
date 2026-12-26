@@ -48,6 +48,7 @@ a{color:#e8c779}
 }
 .empty{color:#b9a77d;padding:12px 0}
 small{color:#b9a77d}
+
 .treasury-grid{
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
   gap:12px;margin:20px 0
@@ -71,6 +72,39 @@ small{color:#b9a77d}
   color:#b9a77d;font-size:13px;line-height:1.8
 }
 hr{border:0;border-top:1px solid #6c542d;margin:25px 0}
+
+/* ROYAL CENTRAL ADMINISTRATION */
+.central-admin{
+  margin-top:18px;
+  padding:18px 10px 5px;
+  border-top:1px solid #96743a;
+}
+.central-admin h2{
+  margin:8px 0 12px;
+  font-size:22px;
+  letter-spacing:1px;
+  overflow-wrap:anywhere;
+}
+.central-admin .admin-role{
+  display:inline-block;
+  padding:7px 18px;
+  color:#17110a;
+  background:linear-gradient(120deg,#b18a3e,#f0d58a);
+  font-size:11px;
+  font-weight:bold;
+  letter-spacing:2px;
+}
+.central-admin .admin-description{
+  display:block;
+  margin-top:10px;
+  font-size:11px;
+  letter-spacing:1px;
+  color:#b9a77d;
+}
+.central-admin-item{
+  margin:12px auto;
+}
+
 @media(max-width:700px){
   .treasury-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -90,6 +124,12 @@ hr{border:0;border-top:1px solid #6c542d;margin:25px 0}
   <div style="font-size:38px">🏯 ♛ 🦁 ♛ 🏯</div>
   <h1>HOUSE OF LIONHEART</h1>
   <p>ROYAL CENTRAL ADMINISTRATION</p>
+
+  <div class="central-admin">
+    <div id="centralAdminMembers">
+      <small>Memuat administrator...</small>
+    </div>
+  </div>
 </header>
 
 <main>
@@ -245,6 +285,86 @@ function formatRupiah(value){
 }
 
 /* =================================
+   ROYAL CENTRAL ADMINISTRATION
+================================= */
+
+async function loadCentralAdmins(){
+
+  const box = $('centralAdminMembers');
+  box.replaceChildren();
+
+  const loading = createElement(
+    'small',
+    '',
+    'Memuat administrator...'
+  );
+
+  box.appendChild(loading);
+
+  try{
+
+    const {data,error} = await supabase
+      .from('member_directory')
+      .select('game_account_name,role')
+      .eq('role','admin')
+      .order('game_account_name',{ascending:true});
+
+    if(error) throw error;
+
+    box.replaceChildren();
+
+    if(!data || data.length === 0){
+      box.appendChild(
+        createElement(
+          'small',
+          '',
+          'Belum ada administrator terdaftar.'
+        )
+      );
+      return;
+    }
+
+    data.forEach(member=>{
+
+      const item = createElement('div','central-admin-item');
+
+      const name = createElement(
+        'h2',
+        '',
+        member.game_account_name
+      );
+
+      const role = createElement(
+        'span',
+        'admin-role',
+        'ADMIN'
+      );
+
+      const description = createElement(
+        'small',
+        'admin-description',
+        'OFFICIAL CENTRAL ADMINISTRATOR'
+      );
+
+      item.append(name,role,description);
+      box.appendChild(item);
+    });
+
+  }catch(error){
+
+    console.error('Central Administration:',error);
+
+    box.replaceChildren(
+      createElement(
+        'small',
+        '',
+        'Gagal memuat administrator.'
+      )
+    );
+  }
+}
+
+/* =================================
    ADMIN AUTHORIZATION
 ================================= */
 
@@ -312,7 +432,8 @@ async function refreshData(){
     await Promise.all([
       loadApplications(),
       loadMembers(),
-      loadTreasury()
+      loadTreasury(),
+      loadCentralAdmins()
     ]);
   }finally{
     busy = false;
@@ -511,6 +632,7 @@ async function editMember(member){
 
     alert(data || 'Profil berhasil diperbarui.');
     await loadMembers();
+    await loadCentralAdmins();
 
   }catch(error){
     showError(error);
@@ -554,6 +676,7 @@ async function changeMemberRole(member){
 
     alert(data || 'Role berhasil diperbarui.');
     await loadMembers();
+    await loadCentralAdmins();
 
   }catch(error){
     showError(error);
@@ -733,7 +856,7 @@ async function saveTreasury(event){
   }
 
   if(!Number.isSafeInteger(amount) || amount <= 0){
-    alert('Nominal harus berupa bilangan bulat lebih dari nol.');
+ alert('Nominal harus berupa bilangan bulat lebih dari nol.');
     return;
   }
 
@@ -917,4 +1040,3 @@ checkAdmin();
 </script>
 </body>
 </html>
-
