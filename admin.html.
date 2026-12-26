@@ -4,113 +4,120 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>House of Lionheart | Administration</title>
+<title>House of Lionheart | Admin</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#08070b;color:#ead9ad;font-family:Georgia,serif}
-header{text-align:center;padding:35px 15px;background:#17120d;border-bottom:1px solid #b18a3e}
+header{text-align:center;padding:30px;background:#17120d;border-bottom:1px solid #b18a3e}
 h1,h2,h3{color:#e9ca82;font-weight:normal}
-main{width:min(1000px,92%);margin:35px auto}
-.panel{background:#191510;border:1px solid #96743a;padding:24px;margin-bottom:25px}
-.application,.member{padding:16px;border:1px solid #6c542d;margin:12px 0;background:#100e0b;overflow-wrap:anywhere}
-button{padding:11px 18px;border:0;background:#d4b36b;color:#17110a;font-weight:bold;cursor:pointer;margin:5px}
+main{width:min(1050px,94%);margin:30px auto}
+.panel{background:#191510;border:1px solid #96743a;padding:22px;margin-bottom:22px}
+.card{padding:17px;border:1px solid #6c542d;background:#100e0b;margin:12px 0;overflow-wrap:anywhere}
+input,select{width:100%;padding:12px;margin:7px 0 14px;background:#090909;color:white;border:1px solid #96743a}
+button{padding:10px 15px;margin:5px 3px;border:0;background:#d4b36b;color:#17110a;font-weight:bold;cursor:pointer}
+.danger{background:#853b32;color:white}
 a{color:#e8c779}
-#message{margin:12px 0}
 .hidden{display:none}
+#message{padding:12px;background:#100e0b;margin-bottom:18px}
 </style>
 </head>
 <body>
-
 <header>
-<div>🏯 ♛ 🦁 ♛ 🏯</div>
+<div style="font-size:38px">🏯 ♛ 🦁 ♛ 🏯</div>
 <h1>HOUSE OF LIONHEART</h1>
 <p>ROYAL CENTRAL ADMINISTRATION</p>
 </header>
 
 <main>
-<div id="message" class="panel">Membuka administrasi...</div>
+<div id="message">Memuat dashboard...</div>
 
 <div id="dashboard" class="hidden">
-
 <section class="panel">
 <h2>Administration Dashboard</h2>
-<p>Welcome, Administrator of House of Lionheart.</p>
-<button id="refreshButton">REFRESH DATA</button>
+<button id="refresh">REFRESH DATA</button>
+<button id="logout" class="danger">LOG OUT</button>
 </section>
 
 <section class="panel">
 <h2>Membership Applications</h2>
-<div id="applications">Memuat...</div>
+<div id="applications"></div>
 </section>
 
 <section class="panel">
 <h2>Official Member Directory</h2>
-<div id="members">Memuat...</div>
+<div id="members"></div>
 </section>
-
 </div>
 </main>
 
 <script type="module">
-import { supabase } from './supabase.js';
+import {supabase} from './supabase.js';
 
-const message = document.getElementById('message');
-const dashboard = document.getElementById('dashboard');
-const applications = document.getElementById('applications');
-const members = document.getElementById('members');
+const $=id=>document.getElementById(id);
+let admin=false;
 
-async function startAdmin(){
+function status(text){
+    $('message').textContent=text;
+}
 
-    const {data:{session}} = await supabase.auth.getSession();
+async function checkAdmin(){
+    $('dashboard').classList.add('hidden');
+
+    const {data:{session}}=await supabase.auth.getSession();
 
     if(!session){
-        message.textContent =
-        'Akun belum dikenali. Silakan akses menggunakan sesi akun yang sudah terverifikasi.';
+        status('Tidak ada sesi akun terverifikasi.');
         return;
     }
 
-    const {data:profile,error} = await supabase
+    const {data:profile,error}=await supabase
         .from('profiles')
         .select('role')
         .eq('id',session.user.id)
         .single();
 
-    if(error || profile?.role !== 'admin'){
-        message.textContent = 'Akses administrasi khusus admin.';
+    if(error || profile?.role!=='admin'){
+        status('Akses khusus administrator.');
         return;
     }
 
-    message.classList.add('hidden');
-    dashboard.classList.remove('hidden');
+    admin=true;
+    $('message').classList.add('hidden');
+    $('dashboard').classList.remove('hidden');
+    await refreshData();
+}
 
+async function refreshData(){
+    if(!admin)return;
     await loadApplications();
     await loadMembers();
 }
 
 async function loadApplications(){
+    const box=$('applications');
+    box.textContent='Memuat...';
 
-    const {data,error} = await supabase
+    const {data,error}=await supabase
         .from('member_applications')
         .select('id,game_username,game_profile_url,status,created_at')
         .eq('status','pending')
-        .order('created_at',{ascending:true});
-
-    applications.replaceChildren();
+        .order('created_at');
 
     if(error){
-        applications.textContent='Gagal memuat pendaftaran.';
+        box.textContent='Gagal memuat: '+error.message;
         return;
     }
 
+    box.replaceChildren();
+
     if(!data.length){
-        applications.textContent='Belum ada pendaftaran baru.';
+        box.textContent='Belum ada pendaftaran.';
         return;
     }
 
     data.forEach(app=>{
-
         const card=document.createElement('div');
-        card.className='application';
+        card.className='card';
 
         const name=document.createElement('h3');
         name.textContent=app.game_username;
@@ -123,41 +130,65 @@ async function loadApplications(){
 
         const approve=document.createElement('button');
         approve.textContent='APPROVE';
-        approve.onclick=()=>approveMember(app.id,approve);
+        approve.onclick=()=>runApplication(
+            'approve_member_application',app.id
+        );
 
-        card.append(name,link,document.createElement('br'),approve);
-        applications.appendChild(card);
+        const reject=document.createElement('button');
+        reject.textContent='REJECT';
+        reject.className='danger';
+        reject.onclick=()=>runApplication(
+            'reject_member_application',app.id
+        );
+
+        card.append(name,link,document.createElement('br'),approve,reject);
+        box.appendChild(card);
     });
 }
 
-async function loadMembers(){
+async function runApplication(fn,id){
+    if(!confirm('Proses pendaftaran ini?'))return;
 
-    const {data,error}=await supabase
-        .from('member_directory')
-        .select('game_account_name,game_account_url,role');
-
-    members.replaceChildren();
+    const {data,error}=await supabase.rpc(fn,{
+        application_id:id
+    });
 
     if(error){
-        members.textContent='Gagal memuat direktori.';
+        alert(error.message);
         return;
     }
 
+    alert(data);
+    await refreshData();
+}
+
+async function loadMembers(){
+    const box=$('members');
+    box.textContent='Memuat...';
+
+    const {data,error}=await supabase
+        .from('member_directory')
+        .select('id,game_account_name,game_account_url,role')
+        .order('created_at');
+
+    if(error){
+        box.textContent='Gagal memuat: '+error.message;
+        return;
+    }
+
+    box.replaceChildren();
+
     if(!data.length){
-        members.textContent='Belum ada anggota resmi.';
+        box.textContent='Belum ada anggota resmi.';
         return;
     }
 
     data.forEach(member=>{
-
         const card=document.createElement('div');
-        card.className='member';
+        card.className='card';
 
         const name=document.createElement('h3');
         name.textContent=member.game_account_name;
-
-        const role=document.createElement('p');
-        role.textContent='Role: '+member.role;
 
         const link=document.createElement('a');
         link.href=member.game_account_url;
@@ -165,41 +196,91 @@ async function loadMembers(){
         link.rel='noopener noreferrer';
         link.textContent='Lihat Profil Game';
 
-        card.append(name,role,link);
-        members.appendChild(card);
+        const role=document.createElement('p');
+        role.textContent='Role: '+member.role;
+
+        const edit=document.createElement('button');
+        edit.textContent='EDIT PROFIL';
+        edit.onclick=()=>editMember(member);
+
+        const changeRole=document.createElement('button');
+        changeRole.textContent='UBAH ROLE';
+        changeRole.onclick=()=>changeMemberRole(member);
+
+        const remove=document.createElement('button');
+        remove.textContent='HAPUS ANGGOTA';
+        remove.className='danger';
+        remove.onclick=()=>deleteMember(member);
+
+        card.append(name,link,role,document.createElement('br'),
+            edit,changeRole,remove);
+        box.appendChild(card);
     });
 }
 
-async function approveMember(id,button){
+async function editMember(member){
+    const name=prompt('Nama akun game:',member.game_account_name);
+    if(name===null)return;
 
-    if(!confirm('Setujui pendaftaran anggota ini?')) return;
-
-    button.disabled=true;
+    const url=prompt('Link profil game:',member.game_account_url);
+    if(url===null)return;
 
     const {data,error}=await supabase.rpc(
-        'approve_member_application',
-        {application_id:id}
+        'update_member_profile',{
+            member_id:member.id,
+            new_name:name,
+            new_url:url
+        }
     );
 
-    button.disabled=false;
-
-    if(error){
-        alert('Gagal: '+error.message);
-        return;
-    }
-
+    if(error){alert(error.message);return;}
     alert(data);
-    await loadApplications();
     await loadMembers();
 }
 
-document.getElementById('refreshButton')
-.addEventListener('click',async()=>{
-    await loadApplications();
-    await loadMembers();
-});
+async function changeMemberRole(member){
+    const role=prompt(
+        'Masukkan role: member, pejabat, atau admin',
+        member.role
+    );
 
-startAdmin();
+    if(role===null)return;
+
+    const {data,error}=await supabase.rpc(
+        'update_member_role',{
+            member_id:member.id,
+            new_role:role.trim().toLowerCase()
+        }
+    );
+
+    if(error){alert(error.message);return;}
+    alert(data);
+    await loadMembers();
+}
+
+async function deleteMember(member){
+    if(!confirm('Hapus '+member.game_account_name+' dari direktori?'))return;
+
+    const {data,error}=await supabase.rpc(
+        'delete_member',{
+            member_id:member.id
+        }
+    );
+
+    if(error){alert(error.message);return;}
+    alert(data);
+    await loadMembers();
+}
+
+$('refresh').onclick=refreshData;
+
+$('logout').onclick=async()=>{
+    await supabase.auth.signOut();
+    admin=false;
+    location.reload();
+};
+
+checkAdmin();
 
 </script>
 </body>
