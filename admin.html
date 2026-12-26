@@ -128,8 +128,8 @@ small{color:#b9a77d}
   font-size:19px;
 }
 
-.income{color:#83c98a}
-.expense{color:#e58a79}
+.income{color:#83c98a!important}
+.expense{color:#e58a79!important}
 
 .form-row{
   display:grid;
@@ -145,6 +145,12 @@ small{color:#b9a77d}
   color:#b9a77d;
   font-size:13px;
   line-height:1.8;
+}
+
+hr{
+  border:0;
+  border-top:1px solid #6c542d;
+  margin:25px 0;
 }
 
 @media(max-width:700px){
@@ -184,15 +190,11 @@ small{color:#b9a77d}
     <button id="logout" class="danger">LOG OUT</button>
   </section>
 
-  <!-- MEMBERSHIP APPLICATIONS -->
-
   <section class="panel">
     <h2>Membership Applications</h2>
     <p><small>Daftar calon anggota yang menunggu persetujuan.</small></p>
     <div id="applications">Memuat pendaftaran...</div>
   </section>
-
-  <!-- OFFICIAL MEMBER DIRECTORY -->
 
   <section class="panel">
     <h2>Official Member Directory</h2>
@@ -205,6 +207,7 @@ small{color:#b9a77d}
   <section class="panel">
 
     <h2>Royal Treasury Administration</h2>
+
     <p><small>
       Pusat pengelolaan keuangan resmi House of Lionheart.
     </small></p>
@@ -233,17 +236,21 @@ small{color:#b9a77d}
 
     </div>
 
+    <hr>
+
     <h3>Tambah Transaksi Baru</h3>
 
     <form id="treasuryForm">
 
       <label for="transactionType">Jenis Transaksi</label>
+
       <select id="transactionType" required>
         <option value="income">Pemasukan</option>
         <option value="expense">Pengeluaran</option>
       </select>
 
       <label for="transactionCategory">Kategori</label>
+
       <input
         id="transactionCategory"
         type="text"
@@ -253,6 +260,7 @@ small{color:#b9a77d}
       >
 
       <label for="transactionDescription">Keterangan Transaksi</label>
+
       <textarea
         id="transactionDescription"
         maxlength="500"
@@ -264,6 +272,7 @@ small{color:#b9a77d}
 
         <div>
           <label for="transactionAmount">Nominal (Rupiah)</label>
+
           <input
             id="transactionAmount"
             type="number"
@@ -276,6 +285,7 @@ small{color:#b9a77d}
 
         <div>
           <label for="transactionDate">Tanggal Transaksi</label>
+
           <input
             id="transactionDate"
             type="date"
@@ -291,9 +301,10 @@ small{color:#b9a77d}
 
     </form>
 
-    <hr style="border-color:#6c542d;margin:25px 0">
+    <hr>
 
     <h3>Transaction History</h3>
+
     <p><small>
       Riwayat pemasukan dan pengeluaran Royal Treasury.
     </small></p>
@@ -331,7 +342,9 @@ function showError(error){
 }
 
 function validHttpUrl(value){
+
   try{
+
     const url = new URL(value);
 
     if(!['http:','https:'].includes(url.protocol)){
@@ -339,12 +352,15 @@ function validHttpUrl(value){
     }
 
     return url.href;
+
   }catch{
+
     return null;
   }
 }
 
 function formatRupiah(value){
+
   return new Intl.NumberFormat('id-ID',{
     style:'currency',
     currency:'IDR',
@@ -352,11 +368,8 @@ function formatRupiah(value){
   }).format(Number(value) || 0);
 }
 
-function escapeText(value){
-  return String(value ?? '');
-}
-
 function createElement(tag,className,text){
+
   const element = document.createElement(tag);
 
   if(className){
@@ -368,6 +381,18 @@ function createElement(tag,className,text){
   }
 
   return element;
+}
+
+function validDate(value){
+
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value)){
+    return false;
+  }
+
+  const date = new Date(value+'T00:00:00Z');
+
+  return !Number.isNaN(date.getTime()) &&
+    date.toISOString().slice(0,10) === value;
 }
 
 /* =================================
@@ -504,7 +529,9 @@ async function loadApplications(){
 
     const card = createElement('div','card');
 
-    const name = createElement('h3','',app.game_username);
+    const name = createElement(
+      'h3','',app.game_username
+    );
 
     const profileUrl = validHttpUrl(app.game_profile_url);
 
@@ -964,13 +991,13 @@ function renderTreasuryHistory(){
     const category = createElement(
       'p',
       '',
-      'Kategori: '+escapeText(item.category)
+      'Kategori: '+String(item.category ?? '')
     );
 
     const description = createElement(
       'p',
       '',
-      escapeText(item.description)
+      String(item.description ?? '')
     );
 
     const date = createElement(
@@ -1056,6 +1083,13 @@ async function saveTreasury(event){
     return;
   }
 
+  if(!validDate(date)){
+
+    alert('Tanggal transaksi tidak valid.');
+
+    return;
+  }
+
   if(!Number.isSafeInteger(amount) || amount <= 0){
 
     alert('Nominal harus berupa bilangan bulat lebih dari nol.');
@@ -1077,24 +1111,4 @@ async function saveTreasury(event){
         transaction_type:type,
         category:category,
         description:description,
-        amount:amount,
-        transaction_date:date
-      });
-
-    if(error) throw error;
-
-    alert('Transaksi berhasil disimpan.');
-
-    $('treasuryForm').reset();
-
-    await loadTreasury();
-
-  }catch(error){
-
-    showError(error);
-
-  }finally{
-
-    button.disabled = false;
-
-    b
+        amount:am
