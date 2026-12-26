@@ -4,11 +4,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08070b">
 <title>House of Lionheart | Royal Portal</title>
 
 <style>
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:75px}
 body{
  margin:0;color:#eee4ce;
  font-family:Georgia,"Times New Roman",serif;
@@ -23,12 +24,13 @@ body{
  #050611
 }
 .stars{
- position:absolute;inset:0;opacity:.8;
+ position:absolute;inset:0;opacity:.85;
  background-image:
  radial-gradient(2px 2px at 30px 40px,#fff 95%,transparent),
  radial-gradient(2px 2px at 130px 170px,#fff 95%,transparent),
  radial-gradient(1px 1px at 220px 80px,#dce6ff 95%,transparent),
- radial-gradient(2px 2px at 300px 240px,#fff 95%,transparent);
+ radial-gradient(2px 2px at 300px 240px,#fff 95%,transparent),
+ radial-gradient(1px 1px at 400px 120px,#fff 95%,transparent);
  background-size:450px 300px
 }
 .planet{
@@ -39,17 +41,28 @@ body{
  width:190px;height:190px;top:16%;right:-65px;
  background:radial-gradient(circle at 32% 30%,#b4b0d7,#625c91 40%,#252847 75%)
 }
+.planet.one:after{
+ content:"";position:absolute;width:260px;height:65px;
+ top:62px;left:-35px;border:5px solid #d0beee70;
+ border-radius:50%;transform:rotate(-20deg)
+}
 .planet.two{
  width:105px;height:105px;top:57%;left:-40px;
  background:radial-gradient(circle at 30% 30%,#d0b2a2,#795d7c 50%,#28213e)
 }
+.planet.three{
+ width:65px;height:65px;top:82%;right:10%;
+ background:radial-gradient(circle at 30% 30%,#b9d0d9,#4a6789 55%,#18213a)
+}
 header,nav,main,footer{position:relative;z-index:2}
 header{
  text-align:center;padding:42px 15px 32px;
- background:#07081188;
- border-bottom:1px solid #c4a05b77
+ background:#07081188;border-bottom:1px solid #c4a05b77
 }
-.emblem{font-size:39px;letter-spacing:5px;color:#e4c77e}
+.emblem{
+ font-size:39px;letter-spacing:5px;color:#e4c77e;
+ text-shadow:0 0 20px #dcba6455
+}
 .subtitle{
  margin-top:15px;color:#e0c77f;
  font-size:11px;letter-spacing:5px
@@ -63,7 +76,7 @@ header p{font-size:13px}
 nav{
  display:flex;justify-content:center;flex-wrap:wrap;
  gap:15px 24px;padding:18px 10px;
- background:#090911dd;border-bottom:1px solid #c4a05766;
+ background:#090911ed;border-bottom:1px solid #c4a05766;
  position:sticky;top:0;backdrop-filter:blur(12px)
 }
 nav a{
@@ -75,7 +88,7 @@ main{width:min(1050px,92%);margin:auto}
 .hero{
  text-align:center;padding:75px 22px;margin-top:25px;
  background:#0d0c11bb;border:1px solid #c6a15b77;
- backdrop-filter:blur(9px)
+ backdrop-filter:blur(9px);box-shadow:0 15px 45px #0005
 }
 h2{color:#f0dba6;font-weight:normal}
 .hero h2{font-size:clamp(27px,5vw,38px)}
@@ -86,24 +99,20 @@ h2{color:#f0dba6;font-weight:normal}
 .btn{
  display:inline-block;margin-top:20px;padding:13px 25px;
  color:#17120b;background:linear-gradient(120deg,#b18a3e,#f0d58a,#b18a3e);
- text-decoration:none;font-size:11px;font-weight:bold
+ text-decoration:none;font-size:11px;font-weight:bold;letter-spacing:1px
 }
 .section-title{
  text-align:center;color:#f0dba6;
- letter-spacing:3px;font-size:22px;
- margin:55px 0 28px
+ letter-spacing:3px;font-size:22px;margin:55px 0 28px
 }
 .panel,.card,.treasury-card{
  background:#191510e8;border:1px solid #a5824288;
  padding:25px;margin-top:18px;
- box-shadow:0 10px 30px #0005;
- backdrop-filter:blur(10px)
+ box-shadow:0 10px 30px #0005;backdrop-filter:blur(10px)
 }
 .panel{text-align:center}
-.panel p{
- color:#e5ddce;font-size:14px;line-height:1.9
-}
-.states,.stats,.directory{
+.panel p{color:#e5ddce;font-size:14px;line-height:1.9}
+.states,.directory{
  display:grid;grid-template-columns:repeat(3,1fr);gap:17px
 }
 .card{text-align:center}
@@ -113,7 +122,7 @@ h2{color:#f0dba6;font-weight:normal}
 .registration{
  max-width:620px;margin:20px auto;
  background:#191510f2;border:1px solid #a88742;
- padding:30px 24px
+ padding:30px 24px;box-shadow:0 15px 40px #0005
 }
 .registration h3{text-align:center;color:#f0dba6;font-weight:normal}
 .registration p{text-align:center;font-size:13px;line-height:1.8}
@@ -124,24 +133,29 @@ label{
 input,select,textarea{
  width:100%;padding:13px;background:#100e0d;
  border:1px solid #80652e;color:#f0e4c7;
- font-family:inherit;font-size:14px
+ font-family:inherit;font-size:14px;border-radius:2px
 }
+input:focus{outline:1px solid #e4c77e}
 button{
  padding:13px 18px;border:0;cursor:pointer;
  color:#17120b;font-weight:bold;
  background:linear-gradient(120deg,#b18a3e,#f0d58a,#b18a3e)
 }
-.registration button{width:100%;margin-top:22px}
 button:disabled{opacity:.5;cursor:wait}
-.stats{grid-template-columns:repeat(2,1fr)}
+.registration button{width:100%;margin-top:22px}
+.stats{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:12px;margin-top:20px
+}
 .stat{
  background:#17140f;padding:22px;
  border:1px solid #a5824288;text-align:center
 }
-.stat small{display:block;color:#cbbb9b;font-size:11px}
+.stat small{display:block;color:#cbbb9b;font-size:11px;letter-spacing:1px}
 .stat strong{
  display:block;margin-top:12px;
- color:#f0dba6;font-size:clamp(18px,4vw,25px)
+ color:#f0dba6;font-size:clamp(18px,4vw,25px);
+ overflow-wrap:anywhere
 }
 .income{color:#a8d5a0!important}
 .expense{color:#e6a09a!important}
@@ -154,13 +168,17 @@ button:disabled{opacity:.5;cursor:wait}
 .transaction strong{white-space:nowrap}
 .member{
  background:#100e0d;padding:18px;
- border:1px solid #80652e;margin-bottom:12px
+ border:1px solid #80652e;margin-bottom:12px;
+ overflow-wrap:anywhere
 }
 .member h3{margin:0 0 10px;color:#f0dba6;font-weight:normal}
 .member a{color:#e4c77e;font-size:12px;word-break:break-all}
 .role{font-size:10px;color:#d9bc76;letter-spacing:1px}
 .empty{text-align:center;color:#bdb09b;padding:22px;font-size:13px}
-#formMessage{display:none;margin-top:15px;font-size:13px;line-height:1.7}
+#formMessage{
+ display:none;margin-top:15px;padding:12px;
+ font-size:13px;line-height:1.7;text-align:center
+}
 footer{
  text-align:center;padding:40px 15px;margin-top:55px;
  background:#06070eee;border-top:1px solid #8d6e32;
@@ -168,12 +186,24 @@ footer{
 }
 footer p{font-size:11px;letter-spacing:2px}
 footer small{display:block;margin-top:20px;color:#b8b0a2}
+.last-updated{
+ font-size:11px;color:#bdb09b;text-align:center;margin-top:20px
+}
 @media(max-width:760px){
  .states,.directory{grid-template-columns:1fr}
  .stats{grid-template-columns:repeat(2,1fr)}
  .hero{padding:50px 17px}
  nav{gap:13px}
+ nav a{font-size:9px}
  .transaction{align-items:flex-start}
+ .transaction strong{font-size:12px}
+ .planet.one{width:130px;height:130px;right:-65px}
+ .planet.one:after{width:180px;height:45px;top:43px;left:-25px}
+ .planet.two{width:75px;height:75px}
+ .planet.three{width:45px;height:45px}
+}
+@media(max-width:380px){
+ .stats{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -184,6 +214,7 @@ footer small{display:block;margin-top:20px;color:#b8b0a2}
  <div class="stars"></div>
  <div class="planet one"></div>
  <div class="planet two"></div>
+ <div class="planet three"></div>
 </div>
 
 <header id="home">
@@ -270,6 +301,7 @@ footer small{display:block;margin-top:20px;color:#b8b0a2}
  <div id="memberList" class="directory">
   <div class="empty">Memuat daftar anggota...</div>
  </div>
+ <p class="last-updated" id="membersUpdated"></p>
 </section>
 
 <h2 class="section-title" id="treasury">♛ ROYAL TREASURY ♛</h2>
@@ -312,7 +344,7 @@ footer small{display:block;margin-top:20px;color:#b8b0a2}
  <p style="font-size:11px;color:#bdb09b;text-align:center;margin-top:25px">
   Financial records are maintained by the Royal Administration.
  </p>
- <p id="treasuryUpdated" style="font-size:11px;color:#bdb09b;text-align:center"></p>
+ <p class="last-updated" id="treasuryUpdated"></p>
 </section>
 
 <h2 class="section-title" id="registration">ROYAL MEMBERSHIP REGISTRATION</h2>
@@ -330,6 +362,7 @@ footer small{display:block;margin-top:20px;color:#b8b0a2}
    type="text" id="gameUsername"
    minlength="2" maxlength="40"
    placeholder="Masukkan nama akun game" required
+   autocomplete="off"
   >
 
   <label for="gameProfile">LINK PROFIL AKUN GAME *</label>
@@ -366,112 +399,6 @@ const rupiah = value =>
   maximumFractionDigits:0
  }).format(Number(value || 0));
 
-/* =================================
-   OFFICIAL MEMBER DIRECTORY
-================================= */
-
-async function loadMembers(){
- const container = $('memberList');
-
- try{
-  const {data,error} = await supabase
-   .from('member_directory')
-   .select('game_account_name,game_account_url,role')
-   .order('game_account_name',{ascending:true});
-
-  if(error) throw error;
-
-  if(!data || data.length===0){
-   container.innerHTML='<div class="empty">Belum ada anggota resmi.</div>';
-   return;
-  }
-
-  container.innerHTML=data.map(member=>`
-   <article class="member">
-    <h3>${escapeHTML(member.game_account_name)}</h3>
-    <div class="role">${escapeHTML(member.role.toUpperCase())}</div>
-    <p><a href="${safeURL(member.game_account_url)}"
-       target="_blank" rel="noopener noreferrer">
-       VIEW DIPLOMACIA PROFILE ↗
-    </a></p>
-   </article>
-  `).join('');
-
- }catch(error){
-  console.error(error);
-  container.innerHTML='<div class="empty">Gagal memuat daftar anggota.</div>';
- }
-}
-
-/* =================================
-   ROYAL TREASURY
-================================= */
-
-async function loadTreasury(){
- const container=$('transactionList');
-
- try{
-  const {data,error}=await supabase
-   .from('treasury_transactions')
-   .select('id,transaction_type,category,description,amount,transaction_date')
-   .order('transaction_date',{ascending:false})
-   .order('created_at',{ascending:false});
-
-  if(error) throw error;
-
-  const transactions=data || [];
-
-  let income=0;
-  let expense=0;
-
-  transactions.forEach(item=>{
-   if(item.transaction_type==='income'){
-    income+=Number(item.amount);
-   }else{
-    expense+=Number(item.amount);
-   }
-  });
-
-  $('balance').textContent=rupiah(income-expense);
-  $('totalIncome').textContent=rupiah(income);
-  $('totalExpense').textContent=rupiah(expense);
-  $('totalTransactions').textContent=transactions.length;
-
-  if(transactions.length===0){
-   container.innerHTML='<div class="empty">Belum ada transaksi keuangan yang tercatat.</div>';
-  }else{
-   container.innerHTML=transactions.map(item=>{
-    const isIncome=item.transaction_type==='income';
-    return `
-     <div class="transaction">
-      <div>
-       <strong>${escapeHTML(item.description)}</strong>
-       <small>
-        ${escapeHTML(item.category)}
-        · ${escapeHTML(item.transaction_date)}
-       </small>
-      </div>
-      <strong class="${isIncome?'income':'expense'}">
-       ${isIncome?'+':'−'}${rupiah(item.amount)}
-      </strong>
-     </div>
-    `;
-   }).join('');
-  }
-
-  $('treasuryUpdated').textContent=
-   'Last updated: '+new Date().toLocaleString('id-ID');
-
- }catch(error){
-  console.error(error);
-  $('balance').textContent='Unavailable';
-  $('totalIncome').textContent='—';
-  $('totalExpense').textContent='—';
-  $('totalTransactions').textContent='—';
-  container.innerHTML='<div class="empty">Gagal memuat laporan keuangan. Periksa konfigurasi Supabase.</div>';
- }
-}
-
 function escapeHTML(value){
  return String(value ?? '').replace(/[&<>"']/g,char=>({
   '&':'&amp;',
@@ -485,10 +412,134 @@ function escapeHTML(value){
 function safeURL(value){
  try{
   const url=new URL(value);
-  if(!['https:','http:'].includes(url.protocol)) return '#';
+  if(!['https:','http:'].includes(url.protocol))return '#';
   return url.href;
  }catch{
   return '#';
+ }
+}
+
+/* =================================
+   OFFICIAL MEMBER DIRECTORY
+================================= */
+
+async function loadMembers(){
+ const container=$('memberList');
+
+ try{
+  const {data,error}=await supabase
+   .from('member_directory')
+   .select('game_account_name,game_account_url,role')
+   .order('game_account_name',{ascending:true});
+
+  if(error)throw error;
+
+  if(!data || data.length===0){
+   container.innerHTML='<div class="empty">Belum ada anggota resmi.</div>';
+   $('membersUpdated').textContent='';
+   return;
+  }
+
+  container.innerHTML=data.map(member=>`
+   <article class="member">
+    <h3>${escapeHTML(member.game_account_name)}</h3>
+    <div class="role">${escapeHTML(member.role || 'member').toUpperCase()}</div>
+    <p>
+     <a href="${safeURL(member.game_account_url)}"
+        target="_blank" rel="noopener noreferrer">
+       VIEW DIPLOMACIA PROFILE ↗
+     </a>
+    </p>
+   </article>
+  `).join('');
+
+  $('membersUpdated').textContent=
+   'Last updated: '+new Date().toLocaleString('id-ID');
+
+ }catch(error){
+  console.error('Member directory:',error);
+  container.innerHTML=
+   '<div class="empty">Gagal memuat daftar anggota. Periksa izin SELECT Supabase.</div>';
+ }
+}
+
+/* =================================
+   ROYAL TREASURY
+================================= */
+
+async function loadTreasury(){
+ const container=$('transactionList');
+
+ try{
+  const {data,error}=await supabase
+   .from('treasury_transactions')
+   .select('id,transaction_type,category,description,amount,transaction_date,created_at')
+   .order('transaction_date',{ascending:false})
+   .order('created_at',{ascending:false});
+
+  if(error)throw error;
+
+  const transactions=data || [];
+  let income=0;
+  let expense=0;
+
+  transactions.forEach(item=>{
+   const amount=Number(item.amount);
+
+   if(!Number.isFinite(amount) || amount<0){
+    throw new Error('Terdapat nominal transaksi yang tidak valid.');
+   }
+
+   if(item.transaction_type==='income'){
+    income+=amount;
+   }else if(item.transaction_type==='expense'){
+    expense+=amount;
+   }
+  });
+
+  const balance=income-expense;
+
+  $('balance').textContent=rupiah(balance);
+  $('totalIncome').textContent=rupiah(income);
+  $('totalExpense').textContent=rupiah(expense);
+  $('totalTransactions').textContent=transactions.length;
+
+  if(transactions.length===0){
+   container.innerHTML=
+    '<div class="empty">Belum ada transaksi keuangan yang tercatat.</div>';
+  }else{
+   container.innerHTML=transactions.map(item=>{
+    const isIncome=item.transaction_type==='income';
+    const sign=isIncome?'+':'−';
+
+    return `
+     <div class="transaction">
+      <div>
+       <strong>${escapeHTML(item.description)}</strong>
+       <small>
+        ${escapeHTML(item.category)}
+        · ${escapeHTML(item.transaction_date)}
+       </small>
+      </div>
+      <strong class="${isIncome?'income':'expense'}">
+       ${sign}${rupiah(item.amount)}
+      </strong>
+     </div>
+    `;
+   }).join('');
+  }
+
+  $('treasuryUpdated').textContent=
+   'Last updated: '+new Date().toLocaleString('id-ID');
+
+ }catch(error){
+  console.error('Royal Treasury:',error);
+  $('balance').textContent='Unavailable';
+  $('totalIncome').textContent='—';
+  $('totalExpense').textContent='—';
+  $('totalTransactions').textContent='—';
+  container.innerHTML=
+   '<div class="empty">Gagal memuat laporan keuangan. Periksa tabel, nama kolom, dan izin SELECT Supabase.</div>';
  }
 }
 
@@ -500,26 +551,34 @@ const form=$('registrationForm');
 const button=$('submitButton');
 const message=$('formMessage');
 
+function showMessage(text,type){
+ message.style.display='block';
+ message.textContent=text;
+ message.style.color=
+  type==='success'?'#e5d095':'#ffaaaa';
+}
+
 form.addEventListener('submit',async event=>{
  event.preventDefault();
 
  const username=$('gameUsername').value.trim();
  const profile=$('gameProfile').value.trim();
 
+ if(username.length<2 || username.length>40){
+  showMessage('Nama akun harus terdiri dari 2–40 karakter.','error');
+  return;
+ }
+
  let profileURL;
 
  try{
   profileURL=new URL(profile);
+
   if(!['https:','http:'].includes(profileURL.protocol)){
    throw new Error('Invalid URL');
   }
  }catch{
   showMessage('Link profil tidak valid.','error');
-  return;
- }
-
- if(username.length<2 || username.length>40){
-  showMessage('Nama akun harus terdiri dari 2–40 karakter.','error');
   return;
  }
 
@@ -535,7 +594,7 @@ form.addEventListener('submit',async event=>{
     game_profile_url:profileURL.href
    }]);
 
-  if(error) throw error;
+  if(error)throw error;
 
   showMessage(
    'Pendaftaran berhasil dikirim! Silakan menunggu persetujuan administrator.',
@@ -545,32 +604,36 @@ form.addEventListener('submit',async event=>{
   form.reset();
 
  }catch(error){
-  console.error(error);
+  console.error('Membership application:',error);
+
   showMessage(
-   'Pendaftaran gagal. Silakan periksa koneksi dan coba kembali.',
+   'Pendaftaran gagal. Periksa koneksi atau konfigurasi Supabase.',
    'error'
   );
+
  }finally{
   button.disabled=false;
   button.textContent='SUBMIT MEMBERSHIP APPLICATION';
  }
 });
 
-function showMessage(text,type){
- message.style.display='block';
- message.textContent=text;
- message.style.color=type==='success'?'#e5d095':'#ffaaaa';
+/* =================================
+   INITIAL LOAD
+================================= */
+
+async function refreshPublicData(){
+ await Promise.all([
+  loadMembers(),
+  loadTreasury()
+ ]);
 }
 
-/* INITIAL LOAD */
+refreshPublicData();
 
-loadMembers();
-loadTreasury();
+/* Automatic refresh every 60 seconds */
 
-/* Refresh financial and member data periodically */
-
-setInterval(loadTreasury,60000);
 setInterval(loadMembers,60000);
+setInterval(loadTreasury,60000);
 
 </script>
 </body>
