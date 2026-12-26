@@ -4,8 +4,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Founder Login | House of Lionheart</title>
+<title>Administrator Login | House of Lionheart</title>
+
 <style>
+*{
+  box-sizing:border-box;
+}
+
 body{
   margin:0;
   min-height:100vh;
@@ -14,24 +19,48 @@ body{
   background:#08070b;
   color:#ead9ad;
   font-family:Georgia,serif;
+  padding:20px;
 }
+
 .box{
-  width:min(380px,85%);
+  width:min(380px,100%);
   padding:30px;
   background:#191510;
   border:1px solid #b18a3e;
   text-align:center;
+  box-shadow:0 0 30px rgba(177,138,62,.12);
 }
-h2{color:#e9ca82;font-weight:normal}
+
+.logo{
+  font-size:38px;
+}
+
+h2{
+  color:#e9ca82;
+  font-weight:normal;
+  letter-spacing:2px;
+}
+
+.subtitle{
+  font-size:13px;
+  letter-spacing:2px;
+  color:#bda77a;
+}
+
 input{
-  box-sizing:border-box;
   width:100%;
   padding:13px;
   margin:10px 0;
   background:#090909;
   color:white;
   border:1px solid #96743a;
+  outline:none;
 }
+
+input:focus{
+  border-color:#e9ca82;
+}
+
 button{
   width:100%;
   padding:13px;
@@ -39,72 +68,147 @@ button{
   background:#d4b36b;
   border:0;
   font-weight:bold;
+  cursor:pointer;
+  color:#17120a;
 }
-#message{font-size:13px;line-height:1.6}
+
+button:disabled{
+  opacity:.6;
+  cursor:not-allowed;
+}
+
+#message{
+  font-size:13px;
+  line-height:1.6;
+  min-height:20px;
+  overflow-wrap:anywhere;
+}
+
+.footer{
+  margin-top:25px;
+  font-size:11px;
+  color:#806d4b;
+  letter-spacing:1px;
+}
 </style>
 </head>
+
 <body>
+
 <div class="box">
-  <div style="font-size:38px">🏯 ♛ 🦁 ♛ 🏯</div>
-  <h2>FOUNDER ACCESS</h2>
-  <p>HOUSE OF LIONHEART</p>
+
+  <div class="logo">🏯 ♛ 🦁 ♛ 🏯</div>
+
+  <h2>ADMINISTRATOR ACCESS</h2>
+
+  <p class="subtitle">HOUSE OF LIONHEART</p>
 
   <form id="loginForm">
-    <input id="email" type="email"
-      placeholder="Founder Email" required>
-    <input id="password" type="password"
-      placeholder="Password" required>
+
+    <input
+      id="email"
+      type="email"
+      placeholder="Administrator Email"
+      autocomplete="username"
+      required
+    >
+
+    <input
+      id="password"
+      type="password"
+      placeholder="Password"
+      autocomplete="current-password"
+      required
+    >
+
     <button id="submit" type="submit">
       ENTER ADMINISTRATION
     </button>
+
   </form>
 
   <p id="message"></p>
+
+  <div class="footer">
+    ROYAL CENTRAL ADMINISTRATION
+  </div>
+
 </div>
 
 <script type="module">
+
 import {supabase} from './supabase.js';
 
-const form=document.getElementById('loginForm');
-const message=document.getElementById('message');
-const button=document.getElementById('submit');
+const form = document.getElementById('loginForm');
+const message = document.getElementById('message');
+const button = document.getElementById('submit');
 
-form.addEventListener('submit',async e=>{
+form.addEventListener('submit', async (e) => {
+
   e.preventDefault();
 
-  button.disabled=true;
-  message.textContent='Memeriksa akun...';
+  button.disabled = true;
+  message.style.color = '#ead9ad';
+  message.textContent = 'Memeriksa akun administrator...';
 
-  try{
-    const {data,error}=await supabase.auth.signInWithPassword({
-      email:document.getElementById('email').value.trim(),
-      password:document.getElementById('password').value
+  try {
+
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    // Login menggunakan Supabase Authentication
+    const {data, error} = await supabase.auth.signInWithPassword({
+      email,
+      password
     });
 
     if(error) throw error;
 
-    const {data:role,error:roleError}=await supabase
+    if(!data.user){
+      throw new Error('Pengguna tidak ditemukan.');
+    }
+
+    // Periksa hak administrator
+    const {data: adminRole, error: roleError} = await supabase
       .from('admin_roles')
       .select('role')
-      .eq('user_id',data.user.id)
-      .eq('role','admin')
+      .eq('user_id', data.user.id)
+      .eq('role', 'admin')
       .maybeSingle();
 
     if(roleError) throw roleError;
 
-    if(!role){
+    // Tolak akun yang bukan administrator
+    if(!adminRole){
+
       await supabase.auth.signOut();
-      throw new Error('Akun ini tidak memiliki akses Founder.');
+
+      throw new Error(
+        'Akun ini tidak memiliki akses administrator.'
+      );
+
     }
 
-    location.href='./admin.html';
+    // Login berhasil
+    message.style.color = '#d4b36b';
+    message.textContent = 'Akses diterima. Membuka Administration Dashboard...';
 
-  }catch(error){
-    message.textContent=error.message;
-  }finally{
-    button.disabled=false;
+    window.location.replace('./admin.html');
+
+  } catch(error) {
+
+    message.style.color = '#ff8b8b';
+    message.textContent = error.message;
+
+  } finally {
+
+    button.disabled = false;
+
   }
+
 });
+
 </script>
+
 </body>
 </html>
