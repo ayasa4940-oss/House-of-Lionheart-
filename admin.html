@@ -48,13 +48,19 @@ main{
   overflow-wrap:anywhere;
 }
 
-input,select{
+input,select,textarea{
   width:100%;
   padding:12px;
   margin:7px 0 14px;
   background:#090909;
   color:white;
   border:1px solid #96743a;
+  font-family:Arial,sans-serif;
+}
+
+textarea{
+  min-height:80px;
+  resize:vertical;
 }
 
 button{
@@ -77,13 +83,9 @@ button:disabled{
   color:white;
 }
 
-a{
-  color:#e8c779;
-}
+a{color:#e8c779}
 
-.hidden{
-  display:none!important;
-}
+.hidden{display:none!important}
 
 #message{
   padding:14px;
@@ -98,8 +100,57 @@ a{
   padding:12px 0;
 }
 
-small{
+small{color:#b9a77d}
+
+.treasury-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+  margin:20px 0;
+}
+
+.treasury-stat{
+  padding:17px 12px;
+  background:#100e0b;
+  border:1px solid #6c542d;
+  min-width:0;
+}
+
+.treasury-stat h3{
+  font-size:14px;
+  margin:0 0 12px;
+}
+
+.treasury-stat strong{
+  display:block;
+  color:#e9ca82;
+  overflow-wrap:anywhere;
+  font-size:19px;
+}
+
+.income{color:#83c98a}
+.expense{color:#e58a79}
+
+.form-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+
+.transaction-actions{
+  margin-top:12px;
+}
+
+.transaction-meta{
   color:#b9a77d;
+  font-size:13px;
+  line-height:1.8;
+}
+
+@media(max-width:700px){
+  .treasury-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
 }
 
 @media(max-width:600px){
@@ -107,6 +158,7 @@ small{
   header h1{font-size:24px}
   .panel{padding:15px}
   button{padding:10px}
+  .form-row{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -132,11 +184,15 @@ small{
     <button id="logout" class="danger">LOG OUT</button>
   </section>
 
+  <!-- MEMBERSHIP APPLICATIONS -->
+
   <section class="panel">
     <h2>Membership Applications</h2>
     <p><small>Daftar calon anggota yang menunggu persetujuan.</small></p>
     <div id="applications">Memuat pendaftaran...</div>
   </section>
+
+  <!-- OFFICIAL MEMBER DIRECTORY -->
 
   <section class="panel">
     <h2>Official Member Directory</h2>
@@ -144,16 +200,122 @@ small{
     <div id="members">Memuat direktori...</div>
   </section>
 
+  <!-- ROYAL TREASURY -->
+
+  <section class="panel">
+
+    <h2>Royal Treasury Administration</h2>
+    <p><small>
+      Pusat pengelolaan keuangan resmi House of Lionheart.
+    </small></p>
+
+    <div class="treasury-grid">
+
+      <div class="treasury-stat">
+        <h3>Total Pemasukan</h3>
+        <strong id="totalIncome" class="income">Rp0</strong>
+      </div>
+
+      <div class="treasury-stat">
+        <h3>Total Pengeluaran</h3>
+        <strong id="totalExpense" class="expense">Rp0</strong>
+      </div>
+
+      <div class="treasury-stat">
+        <h3>Saldo Treasury</h3>
+        <strong id="totalBalance">Rp0</strong>
+      </div>
+
+      <div class="treasury-stat">
+        <h3>Jumlah Transaksi</h3>
+        <strong id="transactionCount">0</strong>
+      </div>
+
+    </div>
+
+    <h3>Tambah Transaksi Baru</h3>
+
+    <form id="treasuryForm">
+
+      <label for="transactionType">Jenis Transaksi</label>
+      <select id="transactionType" required>
+        <option value="income">Pemasukan</option>
+        <option value="expense">Pengeluaran</option>
+      </select>
+
+      <label for="transactionCategory">Kategori</label>
+      <input
+        id="transactionCategory"
+        type="text"
+        maxlength="80"
+        placeholder="Contoh: Donasi, Pajak, Infrastruktur"
+        required
+      >
+
+      <label for="transactionDescription">Keterangan Transaksi</label>
+      <textarea
+        id="transactionDescription"
+        maxlength="500"
+        placeholder="Tuliskan keterangan transaksi..."
+        required
+      ></textarea>
+
+      <div class="form-row">
+
+        <div>
+          <label for="transactionAmount">Nominal (Rupiah)</label>
+          <input
+            id="transactionAmount"
+            type="number"
+            min="1"
+            step="1"
+            placeholder="Contoh: 5000000"
+            required
+          >
+        </div>
+
+        <div>
+          <label for="transactionDate">Tanggal Transaksi</label>
+          <input
+            id="transactionDate"
+            type="date"
+            required
+          >
+        </div>
+
+      </div>
+
+      <button id="saveTransaction" type="submit">
+        SIMPAN TRANSAKSI
+      </button>
+
+    </form>
+
+    <hr style="border-color:#6c542d;margin:25px 0">
+
+    <h3>Transaction History</h3>
+    <p><small>
+      Riwayat pemasukan dan pengeluaran Royal Treasury.
+    </small></p>
+
+    <div id="treasuryHistory">
+      Memuat riwayat transaksi...
+    </div>
+
+  </section>
+
 </div>
 </main>
 
 <script type="module">
-import {supabase} from './supabase.js';
+
+import {supabase} from './Supabase.js';
 
 const $ = id => document.getElementById(id);
 
 let admin = false;
 let busy = false;
+let treasuryTransactions = [];
 
 /* =================================
    STATUS DAN ERROR
@@ -180,6 +342,32 @@ function validHttpUrl(value){
   }catch{
     return null;
   }
+}
+
+function formatRupiah(value){
+  return new Intl.NumberFormat('id-ID',{
+    style:'currency',
+    currency:'IDR',
+    maximumFractionDigits:0
+  }).format(Number(value) || 0);
+}
+
+function escapeText(value){
+  return String(value ?? '');
+}
+
+function createElement(tag,className,text){
+  const element = document.createElement(tag);
+
+  if(className){
+    element.className = className;
+  }
+
+  if(text !== undefined){
+    element.textContent = text;
+  }
+
+  return element;
 }
 
 /* =================================
@@ -249,7 +437,7 @@ async function checkAdmin(){
 }
 
 /* =================================
-   REFRESH DATA
+   REFRESH SEMUA DATA
 ================================= */
 
 async function refreshData(){
@@ -264,7 +452,8 @@ async function refreshData(){
 
     await Promise.all([
       loadApplications(),
-      loadMembers()
+      loadMembers(),
+      loadTreasury()
     ]);
 
   }finally{
@@ -304,29 +493,22 @@ async function loadApplications(){
 
   if(!data || data.length === 0){
 
-    const empty = document.createElement('p');
-
-    empty.className = 'empty';
-    empty.textContent = 'Belum ada pendaftaran baru.';
-
-    box.appendChild(empty);
+    box.appendChild(
+      createElement('p','empty','Belum ada pendaftaran baru.')
+    );
 
     return;
   }
 
   data.forEach(app=>{
 
-    const card = document.createElement('div');
+    const card = createElement('div','card');
 
-    card.className = 'card';
-
-    const name = document.createElement('h3');
-
-    name.textContent = app.game_username;
+    const name = createElement('h3','',app.game_username);
 
     const profileUrl = validHttpUrl(app.game_profile_url);
 
-    const link = document.createElement('a');
+    const link = createElement('a','');
 
     if(profileUrl){
 
@@ -340,25 +522,21 @@ async function loadApplications(){
       link.textContent = 'Link profil tidak valid';
     }
 
-    const date = document.createElement('p');
-
-    date.textContent =
+    const date = createElement(
+      'p',
+      '',
       'Tanggal pendaftaran: '+
-      new Date(app.created_at).toLocaleString('id-ID');
+      new Date(app.created_at).toLocaleString('id-ID')
+    );
 
-    const approve = document.createElement('button');
-
-    approve.textContent = 'APPROVE';
+    const approve = createElement('button','','APPROVE');
 
     approve.onclick = ()=>runApplication(
       'approve_member_application',
       app.id
     );
 
-    const reject = document.createElement('button');
-
-    reject.textContent = 'REJECT';
-    reject.className = 'danger';
+    const reject = createElement('button','danger','REJECT');
 
     reject.onclick = ()=>runApplication(
       'reject_member_application',
@@ -441,29 +619,26 @@ async function loadMembers(){
 
   if(!data || data.length === 0){
 
-    const empty = document.createElement('p');
-
-    empty.className = 'empty';
-    empty.textContent = 'Belum ada anggota resmi.';
-
-    box.appendChild(empty);
+    box.appendChild(
+      createElement('p','empty','Belum ada anggota resmi.')
+    );
 
     return;
   }
 
   data.forEach(member=>{
 
-    const card = document.createElement('div');
+    const card = createElement('div','card');
 
-    card.className = 'card';
-
-    const name = document.createElement('h3');
-
-    name.textContent = member.game_account_name;
+    const name = createElement(
+      'h3',
+      '',
+      member.game_account_name
+    );
 
     const profileUrl = validHttpUrl(member.game_account_url);
 
-    const link = document.createElement('a');
+    const link = createElement('a','');
 
     if(profileUrl){
 
@@ -477,27 +652,25 @@ async function loadMembers(){
       link.textContent = 'Link profil tidak valid';
     }
 
-    const role = document.createElement('p');
+    const role = createElement(
+      'p',
+      '',
+      'Role: '+String(member.role || '').toUpperCase()
+    );
 
-    role.textContent =
-      'Role: '+String(member.role || '').toUpperCase();
-
-    const edit = document.createElement('button');
-
-    edit.textContent = 'EDIT PROFIL';
+    const edit = createElement('button','','EDIT PROFIL');
 
     edit.onclick = ()=>editMember(member);
 
-    const changeRole = document.createElement('button');
-
-    changeRole.textContent = 'UBAH ROLE';
+    const changeRole = createElement('button','','UBAH ROLE');
 
     changeRole.onclick = ()=>changeMemberRole(member);
 
-    const remove = document.createElement('button');
-
-    remove.textContent = 'HAPUS ANGGOTA';
-    remove.className = 'danger';
+    const remove = createElement(
+      'button',
+      'danger',
+      'HAPUS ANGGOTA'
+    );
 
     remove.onclick = ()=>deleteMember(member);
 
@@ -676,63 +849,252 @@ async function deleteMember(member){
 }
 
 /* =================================
-   BUTTON EVENTS
+   ROYAL TREASURY - LOAD DATA
 ================================= */
 
-$('refresh').addEventListener(
-  'click',
-  refreshData
-);
+async function loadTreasury(){
 
-$('logout').addEventListener(
-  'click',
-  async()=>{
+  const box = $('treasuryHistory');
 
-    if(!confirm('Keluar dari sesi administrator?')){
-      return;
-    }
+  box.textContent = 'Memuat riwayat transaksi...';
 
-    const {error} = await supabase.auth.signOut();
+  const {data,error} = await supabase
+    .from('treasury_transactions')
+    .select(
+      'id,transaction_type,category,description,amount,transaction_date,created_at'
+    )
+    .order('transaction_date',{ascending:false})
+    .order('created_at',{ascending:false});
 
-    if(error){
+  if(error){
 
-      showError(error);
+    box.textContent = 'Gagal memuat Treasury: '+error.message;
 
-      return;
-    }
+    console.error(error);
 
-    admin = false;
-
-    location.reload();
+    return;
   }
-);
+
+  treasuryTransactions = data || [];
+
+  updateTreasurySummary();
+
+  renderTreasuryHistory();
+}
 
 /* =================================
-   SESSION MONITOR
+   TREASURY SUMMARY
 ================================= */
 
-supabase.auth.onAuthStateChange(
-  (event,session)=>{
+function updateTreasurySummary(){
 
-    if(event === 'SIGNED_OUT' || !session){
+  let income = 0;
+  let expense = 0;
 
-      admin = false;
+  treasuryTransactions.forEach(item=>{
 
-      $('dashboard').classList.add('hidden');
-      $('message').classList.remove('hidden');
+    const amount = Number(item.amount) || 0;
 
-      status('Sesi berakhir. Silakan masuk kembali.');
-
+    if(item.transaction_type === 'income'){
+      income += amount;
     }
-  }
-);
+
+    if(item.transaction_type === 'expense'){
+      expense += amount;
+    }
+
+  });
+
+  const balance = income - expense;
+
+  $('totalIncome').textContent = formatRupiah(income);
+
+  $('totalExpense').textContent = formatRupiah(expense);
+
+  $('totalBalance').textContent = formatRupiah(balance);
+
+  $('totalBalance').className =
+    balance < 0 ? 'expense' : 'income';
+
+  $('transactionCount').textContent =
+    treasuryTransactions.length.toLocaleString('id-ID');
+}
 
 /* =================================
-   INITIALIZATION
+   TREASURY HISTORY
 ================================= */
 
-checkAdmin();
+function renderTreasuryHistory(){
 
-</script>
-</body>
-</html>
+  const box = $('treasuryHistory');
+
+  box.replaceChildren();
+
+  if(treasuryTransactions.length === 0){
+
+    box.appendChild(
+      createElement(
+        'p',
+        'empty',
+        'Belum ada transaksi Treasury.'
+      )
+    );
+
+    return;
+  }
+
+  treasuryTransactions.forEach(item=>{
+
+    const card = createElement('div','card');
+
+    const isIncome = item.transaction_type === 'income';
+
+    const title = createElement(
+      'h3',
+      isIncome ? 'income' : 'expense',
+      isIncome ? 'PEMASUKAN' : 'PENGELUARAN'
+    );
+
+    const amount = createElement(
+      'h2',
+      isIncome ? 'income' : 'expense',
+      formatRupiah(item.amount)
+    );
+
+    const category = createElement(
+      'p',
+      '',
+      'Kategori: '+escapeText(item.category)
+    );
+
+    const description = createElement(
+      'p',
+      '',
+      escapeText(item.description)
+    );
+
+    const date = createElement(
+      'p',
+      'transaction-meta',
+      'Tanggal transaksi: '+
+      new Date(item.transaction_date+'T00:00:00')
+        .toLocaleDateString('id-ID')
+    );
+
+    const created = createElement(
+      'p',
+      'transaction-meta',
+      'Dicatat: '+
+      new Date(item.created_at).toLocaleString('id-ID')
+    );
+
+    const actions = createElement(
+      'div',
+      'transaction-actions'
+    );
+
+    const edit = createElement(
+      'button',
+      '',
+      'EDIT TRANSAKSI'
+    );
+
+    edit.onclick = ()=>editTreasury(item);
+
+    const remove = createElement(
+      'button',
+      'danger',
+      'HAPUS TRANSAKSI'
+    );
+
+    remove.onclick = ()=>deleteTreasury(item);
+
+    actions.append(edit,remove);
+
+    card.append(
+      title,
+      amount,
+      category,
+      description,
+      date,
+      created,
+      actions
+    );
+
+    box.appendChild(card);
+
+  });
+}
+
+/* =================================
+   TREASURY - ADD TRANSACTION
+================================= */
+
+async function saveTreasury(event){
+
+  event.preventDefault();
+
+  if(!admin) return;
+
+  const type = $('transactionType').value;
+  const category = $('transactionCategory').value.trim();
+  const description = $('transactionDescription').value.trim();
+  const amount = Number($('transactionAmount').value);
+  const date = $('transactionDate').value;
+
+  if(!['income','expense'].includes(type)){
+
+    alert('Jenis transaksi tidak valid.');
+
+    return;
+  }
+
+  if(!category || !description || !date){
+
+    alert('Semua kolom wajib diisi.');
+
+    return;
+  }
+
+  if(!Number.isSafeInteger(amount) || amount <= 0){
+
+    alert('Nominal harus berupa bilangan bulat lebih dari nol.');
+
+    return;
+  }
+
+  const button = $('saveTransaction');
+
+  button.disabled = true;
+
+  button.textContent = 'MENYIMPAN...';
+
+  try{
+
+    const {error} = await supabase
+      .from('treasury_transactions')
+      .insert({
+        transaction_type:type,
+        category:category,
+        description:description,
+        amount:amount,
+        transaction_date:date
+      });
+
+    if(error) throw error;
+
+    alert('Transaksi berhasil disimpan.');
+
+    $('treasuryForm').reset();
+
+    await loadTreasury();
+
+  }catch(error){
+
+    showError(error);
+
+  }finally{
+
+    button.disabled = false;
+
+    b
