@@ -1,284 +1,504 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>House of Lionheart | Admin</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#08070b;color:#ead9ad;font-family:Georgia,serif}
-header{text-align:center;padding:30px;background:#17120d;border-bottom:1px solid #b18a3e}
-h1,h2,h3{color:#e9ca82;font-weight:normal}
-main{width:min(1050px,94%);margin:30px auto}
-.panel{background:#191510;border:1px solid #96743a;padding:22px;margin-bottom:22px}
-.card{padding:17px;border:1px solid #6c542d;background:#100e0b;margin:12px 0;overflow-wrap:anywhere}
-input,select{width:100%;padding:12px;margin:7px 0 14px;background:#090909;color:white;border:1px solid #96743a}
-button{padding:10px 15px;margin:5px 3px;border:0;background:#d4b36b;color:#17110a;font-weight:bold;cursor:pointer}
-.danger{background:#853b32;color:white}
+body{
+  margin:0;
+  background:#08070b;
+  color:#ead9ad;
+  font-family:Georgia,serif
+}
+header{
+  text-align:center;
+  padding:30px;
+  background:#17120d;
+  border-bottom:1px solid #b18a3e
+}
+h1,h2,h3{
+  color:#e9ca82;
+  font-weight:normal
+}
+main{
+  width:min(1050px,94%);
+  margin:30px auto
+}
+.panel{
+  background:#191510;
+  border:1px solid #96743a;
+  padding:22px;
+  margin-bottom:22px
+}
+.card{
+  padding:17px;
+  border:1px solid #6c542d;
+  background:#100e0b;
+  margin:12px 0;
+  overflow-wrap:anywhere
+}
+input,select{
+  width:100%;
+  padding:12px;
+  margin:7px 0 14px;
+  background:#090909;
+  color:white;
+  border:1px solid #96743a
+}
+button{
+  padding:10px 15px;
+  margin:5px 3px;
+  border:0;
+  background:#d4b36b;
+  color:#17110a;
+  font-weight:bold;
+  cursor:pointer
+}
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed
+}
+.danger{
+  background:#853b32;
+  color:white
+}
 a{color:#e8c779}
 .hidden{display:none}
-#message{padding:12px;background:#100e0b;margin-bottom:18px}
+#message{
+  padding:12px;
+  background:#100e0b;
+  margin-bottom:18px
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<div style="font-size:38px">🏯 ♛ 🦁 ♛ 🏯</div>
-<h1>HOUSE OF LIONHEART</h1>
-<p>ROYAL CENTRAL ADMINISTRATION</p>
+  <div style="font-size:38px">🏯 ♛ 🦁 ♛ 🏯</div>
+  <h1>HOUSE OF LIONHEART</h1>
+  <p>ROYAL CENTRAL ADMINISTRATION</p>
 </header>
 
 <main>
+
 <div id="message">Memuat dashboard...</div>
 
 <div id="dashboard" class="hidden">
-<section class="panel">
-<h2>Administration Dashboard</h2>
-<button id="refresh">REFRESH DATA</button>
-<button id="logout" class="danger">LOG OUT</button>
-</section>
 
-<section class="panel">
-<h2>Membership Applications</h2>
-<div id="applications"></div>
-</section>
+  <section class="panel">
+    <h2>Administration Dashboard</h2>
+    <button id="refresh">REFRESH DATA</button>
+    <button id="logout" class="danger">LOG OUT</button>
+  </section>
 
-<section class="panel">
-<h2>Official Member Directory</h2>
-<div id="members"></div>
-</section>
+  <section class="panel">
+    <h2>Membership Applications</h2>
+    <div id="applications"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Official Member Directory</h2>
+    <div id="members"></div>
+  </section>
+
 </div>
 </main>
 
 <script type="module">
 import {supabase} from './supabase.js';
 
-const $=id=>document.getElementById(id);
-let admin=false;
+const $ = id => document.getElementById(id);
+
+let admin = false;
+let busy = false;
 
 function status(text){
-    $('message').textContent=text;
+  $('message').textContent = text;
 }
+
+function showError(error){
+  console.error(error);
+  alert(error?.message || 'Terjadi kesalahan.');
+}
+
+/* =================================
+   ADMIN AUTHORIZATION
+================================= */
 
 async function checkAdmin(){
-    $('dashboard').classList.add('hidden');
+  admin = false;
+  $('dashboard').classList.add('hidden');
+  $('message').classList.remove('hidden');
+  status('Memeriksa akses administrator...');
 
-    const {data:{session}}=await supabase.auth.getSession();
+  try{
+    const {data:{session},error:sessionError} =
+      await supabase.auth.getSession();
+
+    if(sessionError) throw sessionError;
 
     if(!session){
-        status('Tidak ada sesi akun terverifikasi.');
-        return;
+      status('Tidak ada sesi akun terverifikasi. Akses administrator ditolak.');
+      return;
     }
 
-    const {data:profile,error}=await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id',session.user.id)
-        .single();
+    const {data:adminRole,error} = await supabase
+      .from('admin_roles')
+      .select('role')
+      .eq('user_id',session.user.id)
+      .eq('role','admin')
+      .maybeSingle();
 
-    if(error || profile?.role!=='admin'){
-        status('Akses khusus administrator.');
-        return;
+    if(error) throw error;
+
+    if(!adminRole){
+      status('Akses khusus administrator. Akun ini tidak memiliki izin admin.');
+      return;
     }
 
-    admin=true;
+    admin = true;
+
     $('message').classList.add('hidden');
     $('dashboard').classList.remove('hidden');
+
     await refreshData();
+
+  }catch(error){
+    status('Gagal memeriksa akses: '+error.message);
+  }
 }
+
+/* =================================
+   REFRESH DATA
+================================= */
 
 async function refreshData(){
-    if(!admin)return;
-    await loadApplications();
-    await loadMembers();
+  if(!admin || busy) return;
+
+  busy = true;
+  $('refresh').disabled = true;
+
+  try{
+    await Promise.all([
+      loadApplications(),
+      loadMembers()
+    ]);
+  }finally{
+    busy = false;
+    $('refresh').disabled = false;
+  }
 }
 
+/* =================================
+   MEMBERSHIP APPLICATIONS
+================================= */
+
 async function loadApplications(){
-    const box=$('applications');
-    box.textContent='Memuat...';
+  const box = $('applications');
+  box.textContent = 'Memuat pendaftaran...';
 
-    const {data,error}=await supabase
-        .from('member_applications')
-        .select('id,game_username,game_profile_url,status,created_at')
-        .eq('status','pending')
-        .order('created_at');
+  const {data,error} = await supabase
+    .from('member_applications')
+    .select('id,game_username,game_profile_url,status,created_at')
+    .eq('status','pending')
+    .order('created_at',{ascending:true});
 
-    if(error){
-        box.textContent='Gagal memuat: '+error.message;
-        return;
-    }
+  if(error){
+    box.textContent = 'Gagal memuat: '+error.message;
+    return;
+  }
 
-    box.replaceChildren();
+  box.replaceChildren();
 
-    if(!data.length){
-        box.textContent='Belum ada pendaftaran.';
-        return;
-    }
+  if(!data || data.length === 0){
+    box.textContent = 'Belum ada pendaftaran baru.';
+    return;
+  }
 
-    data.forEach(app=>{
-        const card=document.createElement('div');
-        card.className='card';
+  data.forEach(app=>{
+    const card = document.createElement('div');
+    card.className = 'card';
 
-        const name=document.createElement('h3');
-        name.textContent=app.game_username;
+    const name = document.createElement('h3');
+    name.textContent = app.game_username;
 
-        const link=document.createElement('a');
-        link.href=app.game_profile_url;
-        link.target='_blank';
-        link.rel='noopener noreferrer';
-        link.textContent='Lihat Profil Game';
+    const link = document.createElement('a');
+    link.href = app.game_profile_url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'Lihat Profil Game';
 
-        const approve=document.createElement('button');
-        approve.textContent='APPROVE';
-        approve.onclick=()=>runApplication(
-            'approve_member_application',app.id
-        );
+    const date = document.createElement('p');
+    date.textContent = 'Tanggal pendaftaran: '+
+      new Date(app.created_at).toLocaleString('id-ID');
 
-        const reject=document.createElement('button');
-        reject.textContent='REJECT';
-        reject.className='danger';
-        reject.onclick=()=>runApplication(
-            'reject_member_application',app.id
-        );
+    const approve = document.createElement('button');
+    approve.textContent = 'APPROVE';
+    approve.onclick = ()=>runApplication(
+      'approve_member_application',app.id
+    );
 
-        card.append(name,link,document.createElement('br'),approve,reject);
-        box.appendChild(card);
-    });
+    const reject = document.createElement('button');
+    reject.textContent = 'REJECT';
+    reject.className = 'danger';
+    reject.onclick = ()=>runApplication(
+      'reject_member_application',app.id
+    );
+
+    card.append(
+      name,
+      link,
+      document.createElement('br'),
+      date,
+      approve,
+      reject
+    );
+
+    box.appendChild(card);
+  });
 }
 
 async function runApplication(fn,id){
-    if(!confirm('Proses pendaftaran ini?'))return;
+  if(!admin) return;
 
-    const {data,error}=await supabase.rpc(fn,{
-        application_id:id
+  if(!confirm('Proses pendaftaran ini?')) return;
+
+  try{
+    const {data,error} = await supabase.rpc(fn,{
+      application_id:id
     });
 
-    if(error){
-        alert(error.message);
-        return;
-    }
+    if(error) throw error;
 
-    alert(data);
+    alert(data || 'Proses selesai.');
     await refreshData();
+
+  }catch(error){
+    showError(error);
+  }
 }
+
+/* =================================
+   OFFICIAL MEMBER DIRECTORY
+================================= */
 
 async function loadMembers(){
-    const box=$('members');
-    box.textContent='Memuat...';
+  const box = $('members');
+  box.textContent = 'Memuat direktori anggota...';
 
-    const {data,error}=await supabase
-        .from('member_directory')
-        .select('id,game_account_name,game_account_url,role')
-        .order('created_at');
+  const {data,error} = await supabase
+    .from('member_directory')
+    .select('id,game_account_name,game_account_url,role,created_at')
+    .order('created_at',{ascending:true});
 
-    if(error){
-        box.textContent='Gagal memuat: '+error.message;
-        return;
-    }
+  if(error){
+    box.textContent = 'Gagal memuat: '+error.message;
+    return;
+  }
 
-    box.replaceChildren();
+  box.replaceChildren();
 
-    if(!data.length){
-        box.textContent='Belum ada anggota resmi.';
-        return;
-    }
+  if(!data || data.length === 0){
+    box.textContent = 'Belum ada anggota resmi.';
+    return;
+  }
 
-    data.forEach(member=>{
-        const card=document.createElement('div');
-        card.className='card';
+  data.forEach(member=>{
+    const card = document.createElement('div');
+    card.className = 'card';
 
-        const name=document.createElement('h3');
-        name.textContent=member.game_account_name;
+    const name = document.createElement('h3');
+    name.textContent = member.game_account_name;
 
-        const link=document.createElement('a');
-        link.href=member.game_account_url;
-        link.target='_blank';
-        link.rel='noopener noreferrer';
-        link.textContent='Lihat Profil Game';
+    const link = document.createElement('a');
+    link.href = member.game_account_url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'Lihat Profil Game';
 
-        const role=document.createElement('p');
-        role.textContent='Role: '+member.role;
+    const role = document.createElement('p');
+    role.textContent = 'Role: '+member.role.toUpperCase();
 
-        const edit=document.createElement('button');
-        edit.textContent='EDIT PROFIL';
-        edit.onclick=()=>editMember(member);
+    const edit = document.createElement('button');
+    edit.textContent = 'EDIT PROFIL';
+    edit.onclick = ()=>editMember(member);
 
-        const changeRole=document.createElement('button');
-        changeRole.textContent='UBAH ROLE';
-        changeRole.onclick=()=>changeMemberRole(member);
+    const changeRole = document.createElement('button');
+    changeRole.textContent = 'UBAH ROLE';
+    changeRole.onclick = ()=>changeMemberRole(member);
 
-        const remove=document.createElement('button');
-        remove.textContent='HAPUS ANGGOTA';
-        remove.className='danger';
-        remove.onclick=()=>deleteMember(member);
+    const remove = document.createElement('button');
+    remove.textContent = 'HAPUS ANGGOTA';
+    remove.className = 'danger';
+    remove.onclick = ()=>deleteMember(member);
 
-        card.append(name,link,role,document.createElement('br'),
-            edit,changeRole,remove);
-        box.appendChild(card);
-    });
+    card.append(
+      name,
+      link,
+      role,
+      document.createElement('br'),
+      edit,
+      changeRole,
+      remove
+    );
+
+    box.appendChild(card);
+  });
 }
+
+/* =================================
+   EDIT MEMBER PROFILE
+================================= */
 
 async function editMember(member){
-    const name=prompt('Nama akun game:',member.game_account_name);
-    if(name===null)return;
+  if(!admin) return;
 
-    const url=prompt('Link profil game:',member.game_account_url);
-    if(url===null)return;
+  const name = prompt(
+    'Nama akun game:',
+    member.game_account_name
+  );
 
-    const {data,error}=await supabase.rpc(
-        'update_member_profile',{
-            member_id:member.id,
-            new_name:name,
-            new_url:url
-        }
+  if(name === null) return;
+
+  if(name.trim().length < 2 || name.trim().length > 40){
+    alert('Nama akun harus terdiri dari 2-40 karakter.');
+    return;
+  }
+
+  const url = prompt(
+    'Link profil game:',
+    member.game_account_url
+  );
+
+  if(url === null) return;
+
+  try{
+    const parsedUrl = new URL(url.trim());
+
+    if(!['http:','https:'].includes(parsedUrl.protocol)){
+      throw new Error('Link harus menggunakan HTTP atau HTTPS.');
+    }
+
+    const {data,error} = await supabase.rpc(
+      'update_member_profile',{
+        member_id:member.id,
+        new_name:name.trim(),
+        new_url:parsedUrl.href
+      }
     );
 
-    if(error){alert(error.message);return;}
-    alert(data);
+    if(error) throw error;
+
+    alert(data || 'Profil berhasil diperbarui.');
     await loadMembers();
+
+  }catch(error){
+    showError(error);
+  }
 }
+
+/* =================================
+   CHANGE MEMBER ROLE
+================================= */
 
 async function changeMemberRole(member){
-    const role=prompt(
-        'Masukkan role: member, pejabat, atau admin',
-        member.role
+  if(!admin) return;
+
+  const role = prompt(
+    'Masukkan role: member, pejabat, atau admin',
+    member.role
+  );
+
+  if(role === null) return;
+
+  const newRole = role.trim().toLowerCase();
+
+  const allowedRoles = ['member','pejabat','admin'];
+
+  if(!allowedRoles.includes(newRole)){
+    alert('Role tidak valid.');
+    return;
+  }
+
+  if(!confirm(
+    'Ubah role '+member.game_account_name+
+    ' menjadi '+newRole.toUpperCase()+'?'
+  )) return;
+
+  try{
+    const {data,error} = await supabase.rpc(
+      'update_member_role',{
+        member_id:member.id,
+        new_role:newRole
+      }
     );
 
-    if(role===null)return;
+    if(error) throw error;
 
-    const {data,error}=await supabase.rpc(
-        'update_member_role',{
-            member_id:member.id,
-            new_role:role.trim().toLowerCase()
-        }
-    );
-
-    if(error){alert(error.message);return;}
-    alert(data);
+    alert(data || 'Role berhasil diperbarui.');
     await loadMembers();
+
+  }catch(error){
+    showError(error);
+  }
 }
+
+/* =================================
+   DELETE MEMBER
+================================= */
 
 async function deleteMember(member){
-    if(!confirm('Hapus '+member.game_account_name+' dari direktori?'))return;
+  if(!admin) return;
 
-    const {data,error}=await supabase.rpc(
-        'delete_member',{
-            member_id:member.id
-        }
+  if(!confirm(
+    'Hapus '+member.game_account_name+
+    ' dari direktori anggota resmi?'
+  )) return;
+
+  try{
+    const {data,error} = await supabase.rpc(
+      'delete_member',{
+        member_id:member.id
+      }
     );
 
-    if(error){alert(error.message);return;}
-    alert(data);
-    await loadMembers();
+    if(error) throw error;
+
+    alert(data || 'Anggota berhasil dihapus.');
+    await refreshData();
+
+  }catch(error){
+    showError(error);
+  }
 }
 
-$('refresh').onclick=refreshData;
+/* =================================
+   BUTTON EVENTS
+================================= */
 
-$('logout').onclick=async()=>{
-    await supabase.auth.signOut();
-    admin=false;
-    location.reload();
+$('refresh').onclick = refreshData;
+
+$('logout').onclick = async()=>{
+  if(!confirm('Keluar dari sesi administrator?')) return;
+
+  const {error} = await supabase.auth.signOut();
+
+  if(error){
+    showError(error);
+    return;
+  }
+
+  admin = false;
+  location.reload();
 };
+
+/* =================================
+   INITIALIZATION
+================================= */
 
 checkAdmin();
 
