@@ -8,157 +8,72 @@
 
 <style>
 *{box-sizing:border-box}
-
 body{
-  margin:0;
-  background:#08070b;
-  color:#ead9ad;
-  font-family:Georgia,serif;
+  margin:0;background:#08070b;color:#ead9ad;
+  font-family:Georgia,serif
 }
-
 header{
-  text-align:center;
-  padding:30px 15px;
-  background:#17120d;
-  border-bottom:1px solid #b18a3e;
+  text-align:center;padding:30px 15px;
+  background:#17120d;border-bottom:1px solid #b18a3e
 }
-
-h1,h2,h3{
-  color:#e9ca82;
-  font-weight:normal;
-}
-
-main{
-  width:min(1050px,94%);
-  margin:30px auto;
-}
-
+h1,h2,h3{color:#e9ca82;font-weight:normal}
+main{width:min(1050px,94%);margin:30px auto}
 .panel{
-  background:#191510;
-  border:1px solid #96743a;
-  padding:22px;
-  margin-bottom:22px;
+  background:#191510;border:1px solid #96743a;
+  padding:22px;margin-bottom:22px
 }
-
 .card{
-  padding:17px;
-  border:1px solid #6c542d;
-  background:#100e0b;
-  margin:12px 0;
-  overflow-wrap:anywhere;
+  padding:17px;border:1px solid #6c542d;
+  background:#100e0b;margin:12px 0;overflow-wrap:anywhere
 }
-
 input,select,textarea{
-  width:100%;
-  padding:12px;
-  margin:7px 0 14px;
-  background:#090909;
-  color:white;
-  border:1px solid #96743a;
-  font-family:Arial,sans-serif;
+  width:100%;padding:12px;margin:7px 0 14px;
+  background:#090909;color:white;
+  border:1px solid #96743a;font-family:Arial,sans-serif
 }
-
-textarea{
-  min-height:80px;
-  resize:vertical;
-}
-
+textarea{min-height:80px;resize:vertical}
 button{
-  padding:10px 15px;
-  margin:5px 3px;
-  border:0;
-  background:#d4b36b;
-  color:#17110a;
-  font-weight:bold;
-  cursor:pointer;
+  padding:10px 15px;margin:5px 3px;border:0;
+  background:#d4b36b;color:#17110a;
+  font-weight:bold;cursor:pointer
 }
-
-button:disabled{
-  opacity:.5;
-  cursor:not-allowed;
-}
-
-.danger{
-  background:#853b32;
-  color:white;
-}
-
+button:disabled{opacity:.5;cursor:not-allowed}
+.danger{background:#853b32;color:white}
 a{color:#e8c779}
-
 .hidden{display:none!important}
-
 #message{
-  padding:14px;
-  background:#100e0b;
-  border:1px solid #6c542d;
-  margin-bottom:18px;
-  overflow-wrap:anywhere;
+  padding:14px;background:#100e0b;
+  border:1px solid #6c542d;margin-bottom:18px;
+  overflow-wrap:anywhere
 }
-
-.empty{
-  color:#b9a77d;
-  padding:12px 0;
-}
-
+.empty{color:#b9a77d;padding:12px 0}
 small{color:#b9a77d}
-
 .treasury-grid{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:12px;
-  margin:20px 0;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;margin:20px 0
 }
-
 .treasury-stat{
-  padding:17px 12px;
-  background:#100e0b;
-  border:1px solid #6c542d;
-  min-width:0;
+  padding:17px 12px;background:#100e0b;
+  border:1px solid #6c542d;min-width:0
 }
-
-.treasury-stat h3{
-  font-size:14px;
-  margin:0 0 12px;
-}
-
+.treasury-stat h3{font-size:14px;margin:0 0 12px}
 .treasury-stat strong{
-  display:block;
-  color:#e9ca82;
-  overflow-wrap:anywhere;
-  font-size:19px;
+  display:block;color:#e9ca82;
+  overflow-wrap:anywhere;font-size:19px
 }
-
 .income{color:#83c98a!important}
 .expense{color:#e58a79!important}
-
 .form-row{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:12px;
+  display:grid;grid-template-columns:1fr 1fr;gap:12px
 }
-
-.transaction-actions{
-  margin-top:12px;
-}
-
+.transaction-actions{margin-top:12px}
 .transaction-meta{
-  color:#b9a77d;
-  font-size:13px;
-  line-height:1.8;
+  color:#b9a77d;font-size:13px;line-height:1.8
 }
-
-hr{
-  border:0;
-  border-top:1px solid #6c542d;
-  margin:25px 0;
-}
-
+hr{border:0;border-top:1px solid #6c542d;margin:25px 0}
 @media(max-width:700px){
-  .treasury-grid{
-    grid-template-columns:repeat(2,minmax(0,1fr));
-  }
+  .treasury-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-
 @media(max-width:600px){
   header{padding:22px 10px}
   header h1{font-size:24px}
@@ -183,134 +98,89 @@ hr{
 
 <div id="dashboard" class="hidden">
 
-  <section class="panel">
-    <h2>Administration Dashboard</h2>
-    <p>Selamat datang di pusat administrasi House of Lionheart.</p>
-    <button id="refresh">REFRESH DATA</button>
-    <button id="logout" class="danger">LOG OUT</button>
-  </section>
+<section class="panel">
+<h2>Administration Dashboard</h2>
+<p>Selamat datang di pusat administrasi House of Lionheart.</p>
+<button id="refresh">REFRESH DATA</button>
+<button id="logout" class="danger">LOG OUT</button>
+</section>
 
-  <section class="panel">
-    <h2>Membership Applications</h2>
-    <p><small>Daftar calon anggota yang menunggu persetujuan.</small></p>
-    <div id="applications">Memuat pendaftaran...</div>
-  </section>
+<section class="panel">
+<h2>Membership Applications</h2>
+<p><small>Daftar calon anggota yang menunggu persetujuan.</small></p>
+<div id="applications">Memuat pendaftaran...</div>
+</section>
 
-  <section class="panel">
-    <h2>Official Member Directory</h2>
-    <p><small>Daftar anggota resmi House of Lionheart.</small></p>
-    <div id="members">Memuat direktori...</div>
-  </section>
+<section class="panel">
+<h2>Official Member Directory</h2>
+<p><small>Daftar anggota resmi House of Lionheart.</small></p>
+<div id="members">Memuat direktori...</div>
+</section>
 
-  <section class="panel">
-    <h2>Royal Treasury Administration</h2>
+<section class="panel">
+<h2>Royal Treasury Administration</h2>
+<p><small>Pusat pengelolaan keuangan resmi House of Lionheart.</small></p>
 
-    <p><small>
-      Pusat pengelolaan keuangan resmi House of Lionheart.
-    </small></p>
+<div class="treasury-grid">
+<div class="treasury-stat">
+<h3>Total Pemasukan</h3>
+<strong id="totalIncome" class="income">Rp0</strong>
+</div>
+<div class="treasury-stat">
+<h3>Total Pengeluaran</h3>
+<strong id="totalExpense" class="expense">Rp0</strong>
+</div>
+<div class="treasury-stat">
+<h3>Saldo Treasury</h3>
+<strong id="totalBalance">Rp0</strong>
+</div>
+<div class="treasury-stat">
+<h3>Jumlah Transaksi</h3>
+<strong id="transactionCount">0</strong>
+</div>
+</div>
 
-    <div class="treasury-grid">
+<hr>
 
-      <div class="treasury-stat">
-        <h3>Total Pemasukan</h3>
-        <strong id="totalIncome" class="income">Rp0</strong>
-      </div>
+<h3>Tambah Transaksi Baru</h3>
 
-      <div class="treasury-stat">
-        <h3>Total Pengeluaran</h3>
-        <strong id="totalExpense" class="expense">Rp0</strong>
-      </div>
+<form id="treasuryForm">
 
-      <div class="treasury-stat">
-        <h3>Saldo Treasury</h3>
-        <strong id="totalBalance">Rp0</strong>
-      </div>
+<label for="transactionType">Jenis Transaksi</label>
+<select id="transactionType" required>
+<option value="income">Pemasukan</option>
+<option value="expense">Pengeluaran</option>
+</select>
 
-      <div class="treasury-stat">
-        <h3>Jumlah Transaksi</h3>
-        <strong id="transactionCount">0</strong>
-      </div>
+<label for="transactionCategory">Kategori</label>
+<input id="transactionCategory" maxlength="80"
+placeholder="Contoh: Donasi, Pajak, Infrastruktur" required>
 
-    </div>
+<label for="transactionDescription">Keterangan Transaksi</label>
+<textarea id="transactionDescription" maxlength="500"
+placeholder="Tuliskan keterangan transaksi..." required></textarea>
 
-    <hr>
+<div class="form-row">
+<div>
+<label for="transactionAmount">Nominal (Rupiah)</label>
+<input id="transactionAmount" type="number" min="1" step="1"
+placeholder="Contoh: 5000000" required>
+</div>
+<div>
+<label for="transactionDate">Tanggal Transaksi</label>
+<input id="transactionDate" type="date" required>
+</div>
+</div>
 
-    <h3>Tambah Transaksi Baru</h3>
+<button id="saveTransaction" type="submit">SIMPAN TRANSAKSI</button>
+</form>
 
-    <form id="treasuryForm">
+<hr>
 
-      <label for="transactionType">Jenis Transaksi</label>
-
-      <select id="transactionType" required>
-        <option value="income">Pemasukan</option>
-        <option value="expense">Pengeluaran</option>
-      </select>
-
-      <label for="transactionCategory">Kategori</label>
-
-      <input
-        id="transactionCategory"
-        type="text"
-        maxlength="80"
-        placeholder="Contoh: Donasi, Pajak, Infrastruktur"
-        required
-      >
-
-      <label for="transactionDescription">Keterangan Transaksi</label>
-
-      <textarea
-        id="transactionDescription"
-        maxlength="500"
-        placeholder="Tuliskan keterangan transaksi..."
-        required
-      ></textarea>
-
-      <div class="form-row">
-
-        <div>
-          <label for="transactionAmount">Nominal (Rupiah)</label>
-
-          <input
-            id="transactionAmount"
-            type="number"
-            min="1"
-            step="1"
-            placeholder="Contoh: 5000000"
-            required
-          >
-        </div>
-
-        <div>
-          <label for="transactionDate">Tanggal Transaksi</label>
-
-          <input
-            id="transactionDate"
-            type="date"
-            required
-          >
-        </div>
-
-      </div>
-
-      <button id="saveTransaction" type="submit">
-        SIMPAN TRANSAKSI
-      </button>
-
-    </form>
-
-    <hr>
-
-    <h3>Transaction History</h3>
-
-    <p><small>
-      Riwayat pemasukan dan pengeluaran Royal Treasury.
-    </small></p>
-
-    <div id="treasuryHistory">
-      Memuat riwayat transaksi...
-    </div>
-
-  </section>
+<h3>Transaction History</h3>
+<p><small>Riwayat pemasukan dan pengeluaran Royal Treasury.</small></p>
+<div id="treasuryHistory">Memuat riwayat transaksi...</div>
+</section>
 
 </div>
 </main>
@@ -330,7 +200,7 @@ let busy = false;
 let treasuryTransactions = [];
 
 /* =================================
-   STATUS DAN ERROR
+   UTILITIES
 ================================= */
 
 function status(message){
@@ -342,58 +212,36 @@ function showError(error){
   alert(error?.message || 'Terjadi kesalahan.');
 }
 
+function createElement(tag,className,text){
+  const element = document.createElement(tag);
+  if(className) element.className = className;
+  if(text !== undefined) element.textContent = text;
+  return element;
+}
+
 function validHttpUrl(value){
-
   try{
-
     const url = new URL(value);
-
-    if(!['http:','https:'].includes(url.protocol)){
-      return null;
-    }
-
-    return url.href;
-
+    return ['http:','https:'].includes(url.protocol)
+      ? url.href : null;
   }catch{
-
     return null;
   }
 }
 
-function formatRupiah(value){
+function validDate(value){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value+'T00:00:00Z');
+  return !Number.isNaN(date.getTime()) &&
+    date.toISOString().slice(0,10) === value;
+}
 
+function formatRupiah(value){
   return new Intl.NumberFormat('id-ID',{
     style:'currency',
     currency:'IDR',
     maximumFractionDigits:0
-  }).format(Number(value) || 0);
-}
-
-function createElement(tag,className,text){
-
-  const element = document.createElement(tag);
-
-  if(className){
-    element.className = className;
-  }
-
-  if(text !== undefined){
-    element.textContent = text;
-  }
-
-  return element;
-}
-
-function validDate(value){
-
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(value)){
-    return false;
-  }
-
-  const date = new Date(value+'T00:00:00Z');
-
-  return !Number.isNaN(date.getTime()) &&
-    date.toISOString().slice(0,10) === value;
+  }).format(Number(value)||0);
 }
 
 /* =================================
@@ -403,7 +251,6 @@ function validDate(value){
 async function checkAdmin(){
 
   admin = false;
-
   $('dashboard').classList.add('hidden');
   $('message').classList.remove('hidden');
 
@@ -419,11 +266,7 @@ async function checkAdmin(){
     if(sessionError) throw sessionError;
 
     if(!session){
-
-      status(
-        'Sesi akun belum aktif. Silakan masuk menggunakan akun Founder terlebih dahulu.'
-      );
-
+      status('Sesi akun belum aktif. Silakan login terlebih dahulu.');
       return;
     }
 
@@ -437,11 +280,7 @@ async function checkAdmin(){
     if(error) throw error;
 
     if(!adminRole){
-
-      status(
-        'Akses ditolak. Akun ini tidak memiliki izin administrator.'
-      );
-
+      status('Akses ditolak. Akun ini tidak memiliki izin administrator.');
       return;
     }
 
@@ -453,17 +292,13 @@ async function checkAdmin(){
     await refreshData();
 
   }catch(error){
-
     console.error(error);
-
-    status(
-      'Gagal memeriksa akses administrator: '+error.message
-    );
+    status('Gagal memeriksa akses administrator: '+error.message);
   }
 }
 
 /* =================================
-   REFRESH SEMUA DATA
+   REFRESH ALL DATA
 ================================= */
 
 async function refreshData(){
@@ -471,21 +306,16 @@ async function refreshData(){
   if(!admin || busy) return;
 
   busy = true;
-
   $('refresh').disabled = true;
 
   try{
-
     await Promise.all([
       loadApplications(),
       loadMembers(),
       loadTreasury()
     ]);
-
   }finally{
-
     busy = false;
-
     $('refresh').disabled = false;
   }
 }
@@ -497,96 +327,61 @@ async function refreshData(){
 async function loadApplications(){
 
   const box = $('applications');
-
   box.textContent = 'Memuat pendaftaran...';
 
   const {data,error} = await supabase
     .from('member_applications')
-    .select(
-      'id,game_username,game_profile_url,status,created_at'
-    )
+    .select('id,game_username,game_profile_url,status,created_at')
     .eq('status','pending')
     .order('created_at',{ascending:true});
 
   if(error){
-
     box.textContent = 'Gagal memuat: '+error.message;
-
     return;
   }
 
   box.replaceChildren();
 
-  if(!data || data.length === 0){
-
-    box.appendChild(
-      createElement('p','empty','Belum ada pendaftaran baru.')
-    );
-
+  if(!data?.length){
+    box.appendChild(createElement('p','empty','Belum ada pendaftaran baru.'));
     return;
   }
 
   data.forEach(app=>{
 
     const card = createElement('div','card');
-
-    const name = createElement(
-      'h3','',app.game_username
-    );
-
-    const profileUrl = validHttpUrl(app.game_profile_url);
+    const name = createElement('h3','',app.game_username);
 
     const link = createElement('a','');
+    const url = validHttpUrl(app.game_profile_url);
 
-    if(profileUrl){
-
-      link.href = profileUrl;
+    if(url){
+      link.href = url;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
       link.textContent = 'Lihat Profil Game';
-
     }else{
-
       link.textContent = 'Link profil tidak valid';
     }
 
-    const date = createElement(
-      'p',
-      '',
+    const date = createElement('p','',
       'Tanggal pendaftaran: '+
       new Date(app.created_at).toLocaleString('id-ID')
     );
 
     const approve = createElement('button','','APPROVE');
-
-    approve.onclick = ()=>runApplication(
-      'approve_member_application',
-      app.id
-    );
+    approve.onclick = ()=>runApplication('approve_member_application',app.id);
 
     const reject = createElement('button','danger','REJECT');
+    reject.onclick = ()=>runApplication('reject_member_application',app.id);
 
-    reject.onclick = ()=>runApplication(
-      'reject_member_application',
-      app.id
-    );
-
-    card.append(
-      name,
-      link,
-      document.createElement('br'),
-      date,
-      approve,
-      reject
-    );
-
+    card.append(name,link,document.createElement('br'),date,approve,reject);
     box.appendChild(card);
-
   });
 }
 
 /* =================================
-   APPROVE / REJECT APPLICATION
+   APPROVE / REJECT
 ================================= */
 
 async function runApplication(fn,id){
@@ -594,12 +389,9 @@ async function runApplication(fn,id){
   if(!admin) return;
 
   const action = fn === 'approve_member_application'
-    ? 'menyetujui'
-    : 'menolak';
+    ? 'menyetujui' : 'menolak';
 
-  if(!confirm('Yakin ingin '+action+' pendaftaran ini?')){
-    return;
-  }
+  if(!confirm('Yakin ingin '+action+' pendaftaran ini?')) return;
 
   try{
 
@@ -610,172 +402,117 @@ async function runApplication(fn,id){
     if(error) throw error;
 
     alert(data || 'Proses selesai.');
-
     await refreshData();
 
   }catch(error){
-
     showError(error);
   }
 }
 
 /* =================================
-   OFFICIAL MEMBER DIRECTORY
+   MEMBER DIRECTORY
 ================================= */
 
 async function loadMembers(){
 
   const box = $('members');
-
   box.textContent = 'Memuat direktori anggota...';
 
   const {data,error} = await supabase
     .from('member_directory')
-    .select(
-      'id,game_account_name,game_account_url,role,created_at'
-    )
+    .select('id,game_account_name,game_account_url,role,created_at')
     .order('created_at',{ascending:true});
 
   if(error){
-
     box.textContent = 'Gagal memuat: '+error.message;
-
     return;
   }
 
   box.replaceChildren();
 
-  if(!data || data.length === 0){
-
-    box.appendChild(
-      createElement('p','empty','Belum ada anggota resmi.')
-    );
-
+  if(!data?.length){
+    box.appendChild(createElement('p','empty','Belum ada anggota resmi.'));
     return;
   }
 
   data.forEach(member=>{
 
     const card = createElement('div','card');
-
-    const name = createElement(
-      'h3',
-      '',
-      member.game_account_name
-    );
-
-    const profileUrl = validHttpUrl(member.game_account_url);
-
+    const name = createElement('h3','',member.game_account_name);
     const link = createElement('a','');
+    const url = validHttpUrl(member.game_account_url);
 
-    if(profileUrl){
-
-      link.href = profileUrl;
+    if(url){
+      link.href = url;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
       link.textContent = 'Lihat Profil Game';
-
     }else{
-
       link.textContent = 'Link profil tidak valid';
     }
 
-    const role = createElement(
-      'p',
-      '',
-      'Role: '+String(member.role || '').toUpperCase()
+    const role = createElement('p','',
+      'Role: '+String(member.role||'').toUpperCase()
     );
 
     const edit = createElement('button','','EDIT PROFIL');
-
     edit.onclick = ()=>editMember(member);
 
     const changeRole = createElement('button','','UBAH ROLE');
-
     changeRole.onclick = ()=>changeMemberRole(member);
 
-    const remove = createElement(
-      'button',
-      'danger',
-      'HAPUS ANGGOTA'
-    );
-
+    const remove = createElement('button','danger','HAPUS ANGGOTA');
     remove.onclick = ()=>deleteMember(member);
 
-    card.append(
-      name,
-      link,
-      role,
-      document.createElement('br'),
-      edit,
-      changeRole,
-      remove
-    );
+    card.append(name,link,role,document.createElement('br'),
+      edit,changeRole,remove);
 
     box.appendChild(card);
-
   });
 }
 
 /* =================================
-   EDIT MEMBER PROFILE
+   EDIT MEMBER
 ================================= */
 
 async function editMember(member){
 
   if(!admin) return;
 
-  const name = prompt(
-    'Nama akun game:',
-    member.game_account_name
-  );
-
+  const name = prompt('Nama akun game:',member.game_account_name);
   if(name === null) return;
 
   const cleanName = name.trim();
 
   if(cleanName.length < 2 || cleanName.length > 40){
-
     alert('Nama akun harus terdiri dari 2-40 karakter.');
-
     return;
   }
 
-  const url = prompt(
-    'Link profil game:',
-    member.game_account_url
-  );
-
+  const url = prompt('Link profil game:',member.game_account_url);
   if(url === null) return;
 
   const cleanUrl = validHttpUrl(url.trim());
 
   if(!cleanUrl){
-
     alert('Link harus menggunakan HTTP atau HTTPS yang valid.');
-
     return;
   }
 
   try{
 
-    const {data,error} = await supabase.rpc(
-      'update_member_profile',
-      {
-        member_id:member.id,
-        new_name:cleanName,
-        new_url:cleanUrl
-      }
-    );
+    const {data,error} = await supabase.rpc('update_member_profile',{
+      member_id:member.id,
+      new_name:cleanName,
+      new_url:cleanUrl
+    });
 
     if(error) throw error;
 
     alert(data || 'Profil berhasil diperbarui.');
-
     await loadMembers();
 
   }catch(error){
-
     showError(error);
   }
 }
@@ -796,45 +533,29 @@ async function changeMemberRole(member){
   if(role === null) return;
 
   const newRole = role.trim().toLowerCase();
+  const allowed = ['member','pejabat','admin'];
 
-  const allowedRoles = [
-    'member',
-    'pejabat',
-    'admin'
-  ];
-
-  if(!allowedRoles.includes(newRole)){
-
+  if(!allowed.includes(newRole)){
     alert('Role tidak valid.');
-
     return;
   }
 
-  if(!confirm(
-    'Ubah role '+member.game_account_name+
-    ' menjadi '+newRole.toUpperCase()+'?'
-  )){
-    return;
-  }
+  if(!confirm('Ubah role '+member.game_account_name+
+    ' menjadi '+newRole.toUpperCase()+'?')) return;
 
   try{
 
-    const {data,error} = await supabase.rpc(
-      'update_member_role',
-      {
-        member_id:member.id,
-        new_role:newRole
-      }
-    );
+    const {data,error} = await supabase.rpc('update_member_role',{
+      member_id:member.id,
+      new_role:newRole
+    });
 
     if(error) throw error;
 
     alert(data || 'Role berhasil diperbarui.');
-
     await loadMembers();
 
   }catch(error){
-
     showError(error);
   }
 }
@@ -847,66 +568,49 @@ async function deleteMember(member){
 
   if(!admin) return;
 
-  if(!confirm(
-    'Yakin ingin menghapus '+
-    member.game_account_name+
-    ' dari direktori anggota resmi?'
-  )){
-    return;
-  }
+  if(!confirm('Yakin ingin menghapus '+member.game_account_name+
+    ' dari direktori anggota resmi?')) return;
 
   try{
 
-    const {data,error} = await supabase.rpc(
-      'delete_member',
-      {
-        member_id:member.id
-      }
-    );
+    const {data,error} = await supabase.rpc('delete_member',{
+      member_id:member.id
+    });
 
     if(error) throw error;
 
     alert(data || 'Anggota berhasil dihapus.');
-
     await refreshData();
 
   }catch(error){
-
     showError(error);
   }
 }
 
 /* =================================
-   ROYAL TREASURY - LOAD DATA
+   TREASURY LOAD
 ================================= */
 
 async function loadTreasury(){
 
   const box = $('treasuryHistory');
-
   box.textContent = 'Memuat riwayat transaksi...';
 
   const {data,error} = await supabase
     .from('treasury_transactions')
-    .select(
-      'id,transaction_type,category,description,amount,transaction_date,created_at'
-    )
+    .select('id,transaction_type,category,description,amount,transaction_date,created_at')
     .order('transaction_date',{ascending:false})
     .order('created_at',{ascending:false});
 
   if(error){
-
     box.textContent = 'Gagal memuat Treasury: '+error.message;
-
     console.error(error);
-
     return;
   }
 
   treasuryTransactions = data || [];
 
   updateTreasurySummary();
-
   renderTreasuryHistory();
 }
 
@@ -921,28 +625,19 @@ function updateTreasurySummary(){
 
   treasuryTransactions.forEach(item=>{
 
-    const amount = Number(item.amount) || 0;
+    const amount = Number(item.amount)||0;
 
-    if(item.transaction_type === 'income'){
-      income += amount;
-    }
-
-    if(item.transaction_type === 'expense'){
-      expense += amount;
-    }
-
+    if(item.transaction_type === 'income') income += amount;
+    if(item.transaction_type === 'expense') expense += amount;
   });
 
-  const balance = income - expense;
+  const balance = income-expense;
 
   $('totalIncome').textContent = formatRupiah(income);
-
   $('totalExpense').textContent = formatRupiah(expense);
-
   $('totalBalance').textContent = formatRupiah(balance);
 
-  $('totalBalance').className =
-    balance < 0 ? 'expense' : 'income';
+  $('totalBalance').className = balance < 0 ? 'expense' : 'income';
 
   $('transactionCount').textContent =
     treasuryTransactions.length.toLocaleString('id-ID');
@@ -955,107 +650,59 @@ function updateTreasurySummary(){
 function renderTreasuryHistory(){
 
   const box = $('treasuryHistory');
-
   box.replaceChildren();
 
-  if(treasuryTransactions.length === 0){
-
-    box.appendChild(
-      createElement(
-        'p',
-        'empty',
-        'Belum ada transaksi Treasury.'
-      )
-    );
-
+  if(!treasuryTransactions.length){
+    box.appendChild(createElement('p','empty','Belum ada transaksi Treasury.'));
     return;
   }
 
   treasuryTransactions.forEach(item=>{
 
     const card = createElement('div','card');
-
     const isIncome = item.transaction_type === 'income';
+    const cls = isIncome ? 'income' : 'expense';
 
-    const title = createElement(
-      'h3',
-      isIncome ? 'income' : 'expense',
+    const title = createElement('h3',cls,
       isIncome ? 'PEMASUKAN' : 'PENGELUARAN'
     );
 
-    const amount = createElement(
-      'h2',
-      isIncome ? 'income' : 'expense',
-      formatRupiah(item.amount)
+    const amount = createElement('h2',cls,formatRupiah(item.amount));
+
+    const category = createElement('p','',
+      'Kategori: '+String(item.category??'')
     );
 
-    const category = createElement(
-      'p',
-      '',
-      'Kategori: '+String(item.category ?? '')
+    const description = createElement('p','',
+      String(item.description??'')
     );
 
-    const description = createElement(
-      'p',
-      '',
-      String(item.description ?? '')
-    );
-
-    const date = createElement(
-      'p',
-      'transaction-meta',
+    const date = createElement('p','transaction-meta',
       'Tanggal transaksi: '+
-      new Date(item.transaction_date+'T00:00:00')
-        .toLocaleDateString('id-ID')
+      new Date(item.transaction_date+'T00:00:00').toLocaleDateString('id-ID')
     );
 
-    const created = createElement(
-      'p',
-      'transaction-meta',
-      'Dicatat: '+
-      new Date(item.created_at).toLocaleString('id-ID')
+    const created = createElement('p','transaction-meta',
+      'Dicatat: '+new Date(item.created_at).toLocaleString('id-ID')
     );
 
-    const actions = createElement(
-      'div',
-      'transaction-actions'
-    );
+    const actions = createElement('div','transaction-actions');
 
-    const edit = createElement(
-      'button',
-      '',
-      'EDIT TRANSAKSI'
-    );
-
+    const edit = createElement('button','','EDIT TRANSAKSI');
     edit.onclick = ()=>editTreasury(item);
 
-    const remove = createElement(
-      'button',
-      'danger',
-      'HAPUS TRANSAKSI'
-    );
-
+    const remove = createElement('button','danger','HAPUS TRANSAKSI');
     remove.onclick = ()=>deleteTreasury(item);
 
     actions.append(edit,remove);
-
-    card.append(
-      title,
-      amount,
-      category,
-      description,
-      date,
-      created,
-      actions
-    );
+    card.append(title,amount,category,description,date,created,actions);
 
     box.appendChild(card);
-
   });
 }
 
 /* =================================
-   TREASURY - ADD TRANSACTION
+   ADD TREASURY
 ================================= */
 
 async function saveTreasury(event){
@@ -1071,35 +718,26 @@ async function saveTreasury(event){
   const date = $('transactionDate').value;
 
   if(!['income','expense'].includes(type)){
-
     alert('Jenis transaksi tidak valid.');
-
     return;
   }
 
   if(!category || !description || !date){
-
     alert('Semua kolom wajib diisi.');
-
     return;
   }
 
   if(!validDate(date)){
-
     alert('Tanggal transaksi tidak valid.');
-
     return;
   }
 
   if(!Number.isSafeInteger(amount) || amount <= 0){
-
     alert('Nominal harus berupa bilangan bulat lebih dari nol.');
-
     return;
   }
 
   const button = $('saveTransaction');
-
   button.disabled = true;
   button.textContent = 'MENYIMPAN...';
 
@@ -1109,4 +747,101 @@ async function saveTreasury(event){
       .from('treasury_transactions')
       .insert({
         transaction_type:type,
-        
+        category:category,
+        description:description,
+        amount:amount,
+        transaction_date:date
+      });
+
+    if(error) throw error;
+
+    alert('Transaksi berhasil disimpan.');
+
+    $('treasuryForm').reset();
+
+    await loadTreasury();
+
+  }catch(error){
+
+    showError(error);
+
+  }finally{
+
+    button.disabled = false;
+    button.textContent = 'SIMPAN TRANSAKSI';
+  }
+}
+
+/* =================================
+   EDIT TREASURY
+================================= */
+
+async function editTreasury(item){
+
+  if(!admin) return;
+
+  const category = prompt('Kategori transaksi:',item.category);
+  if(category === null) return;
+
+  const description = prompt('Keterangan transaksi:',item.description);
+  if(description === null) return;
+
+  const amountInput = prompt('Nominal transaksi:',item.amount);
+  if(amountInput === null) return;
+
+  const amount = Number(amountInput);
+
+  if(!category.trim() || !description.trim()){
+    alert('Kategori dan keterangan wajib diisi.');
+    return;
+  }
+
+  if(!Number.isSafeInteger(amount) || amount <= 0){
+    alert('Nominal tidak valid.');
+    return;
+  }
+
+  const date = prompt('Tanggal transaksi (YYYY-MM-DD):',item.transaction_date);
+  if(date === null) return;
+
+  if(!validDate(date)){
+    alert('Format tanggal tidak valid.');
+    return;
+  }
+
+  if(!confirm('Simpan perubahan transaksi ini?')) return;
+
+  try{
+
+    const {error} = await supabase
+      .from('treasury_transactions')
+      .update({
+        category:category.trim(),
+        description:description.trim(),
+        amount:amount,
+        transaction_date:date
+      })
+      .eq('id',item.id);
+
+    if(error) throw error;
+
+    alert('Transaksi berhasil diperbarui.');
+    await loadTreasury();
+
+  }catch(error){
+    showError(error);
+  }
+}
+
+/* =================================
+   DELETE TREASURY
+================================= */
+
+async function deleteTreasury(item){
+
+  if(!admin) return;
+
+  if(!confirm(
+    'Yakin ingin menghapus transaksi ini?\n\n'+
+    item.category+'\n'+formatRupiah(item.amount)
+  
