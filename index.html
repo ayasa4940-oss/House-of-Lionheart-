@@ -477,23 +477,19 @@ $('logoutButton').addEventListener('click',logout);
    ADMIN ROLE CHECK
 ================================= */
 
-async function checkAdminRole(userId){
- try{
-  const {data,error}=await supabase
-   .from('admin_roles')
-   .select('role')
-   .eq('user_id',userId)
-   .eq('role','admin')
-   .maybeSingle();
+async function checkAdminRole(userId) {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', userId)
+    .maybeSingle();
 
-  if(error) throw error;
+  if (error) {
+    console.error('Admin role check:', error);
+    return false;
+  }
 
-  return !!data;
-
- }catch(error){
-  console.error('Admin role check:',error);
-  return false;
- }
+  return String(data?.role || '').toLowerCase() === 'admin';
 }
 
 /* =================================
