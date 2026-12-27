@@ -649,7 +649,7 @@ async function loadRoyalAdministration() {
     const { data, error } = await supabase
       .from('member_directory')
       .select('game_account_name,game_account_url,role')
-      .order('created_at', { ascending: true });
+      .order('game_account_name', { ascending: true });
 
     if (error) throw error;
 
