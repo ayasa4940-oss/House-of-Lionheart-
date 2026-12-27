@@ -496,16 +496,21 @@ $('logoutButton').addEventListener('click', logout);
 ================================= */
 
 async function checkAdminRole(userId) {
-  const { data, error } = await supabase.rpc(
-    'is_lionheart_admin'
-  );
+  if (!userId) return false;
+
+  const { data, error } = await supabase
+    .from('admin_roles')
+    .select('role')
+    .eq('user_id', userId)
+    .eq('role', 'admin')
+    .maybeSingle();
 
   if (error) {
     console.error('Admin role check:', error);
     return false;
   }
 
-  return data === true;
+  return !!data;
 }
 
 /* =================================
