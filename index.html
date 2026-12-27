@@ -388,6 +388,21 @@ footer small{display:block;margin-top:20px;color:#b8b0a2}
 import { supabase } from './supabase.js';
 
 const $ = id => document.getElementById(id);
+
+async function testSupabase() {
+  const { data, error } = await supabase
+    .from('states')
+    .select('id')
+    .limit(1);
+
+  alert(
+    error
+      ? 'SUPABASE ERROR: ' + error.message
+      : 'SUPABASE BERHASIL! Data ditemukan: ' + data.length
+  );
+}
+
+testSupabase();
  
 console.log('HOUSE OF LIONHEART SCRIPT AKTIF');
 
