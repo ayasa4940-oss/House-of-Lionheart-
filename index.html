@@ -388,7 +388,18 @@ footer small{display:block;margin-top:20px;color:#b8b0a2}
 import { supabase } from './supabase.js';
 
 const $ = id => document.getElementById(id);
+ 
+console.log('HOUSE OF LIONHEART SCRIPT AKTIF');
 
+console.log('SUPABASE CLIENT:', !!supabase);
+
+supabase.from('states')
+  .select('id')
+  .limit(1)
+  .then(({data,error}) => {
+    console.log('SUPABASE TEST:', {data,error});
+  });
+ 
 let currentUser = null;
 let isApprovedMember = false;
 let isAdmin = false;
