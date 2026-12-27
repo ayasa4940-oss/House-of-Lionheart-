@@ -1518,8 +1518,390 @@ async function loadTreasury(){
 
 }
 
+ /* =====================================
+   ADMIN ROYAL TREASURY
+===================================== */
 
-/* =====================================
+let editingTreasuryId = null;
+
+const treasuryRupiah = value => money(value);
+
+const treasuryEscape = value =>
+  String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+
+function treasuryToday(){
+  const now = new Date();
+  const offset = now.getTimezoneOffset();
+  return new Date(now.getTime() - offset * 60000)
+    .toISOString()
+    .slice(0, 10);
+}
+
+
+/* TAMPILAN ADMIN TREASURY */
+
+async function loadAdminTreasury(){
+
+  if(!currentUser || !isAdmin) return;
+
+  const workspace = $('adminWorkspace');
+  if(!workspace) return;
+
+  editingTreasuryId = null;
+
+  workspace.innerHTML = `
+    <div class="panel">
+
+      <h3>♛ ROYAL TREASURY MANAGEMENT ♛</h3>
+
+      <h3>Tambah Transaksi Baru</h3>
+
+      <form id="treasuryForm"
+        onsubmit="saveTreasuryTransaction(event)">
+
+        <label>Jenis Transaksi</label>
+
+        <select id="treasuryType" required>
+          <option value="income">Pemasukan</option>
+          <option value="expense">Pengeluaran</option>
+        </select>
+
+        <label>Kategori</label>
+
+        <input
+          type="text"
+          id="treasuryCategory"
+          placeholder="Contoh: Donasi, Pajak, Infrastruktur"
+          required
+        >
+
+        <label>Keterangan Transaksi</label>
+
+        <textarea
+          id="treasuryDescription"
+          placeholder="Tuliskan keterangan transaksi..."
+          required
+        ></textarea>
+
+        <label>Nominal (Rupiah)</label>
+
+        <input
+          type="number"
+          id="treasuryAmount"
+          placeholder="Contoh: 5000000"
+          min="1"
+          step="1"
+          required
+        >
+
+        <label>Tanggal Transaksi</label>
+
+        <input
+          type="date"
+          id="treasuryDate"
+          lang="id"
+          value="${treasuryToday()}"
+          required
+        >
+
+        <button type="submit" id="treasurySubmit">
+          SIMPAN TRANSAKSI
+        </button>
+
+        <button
+          type="button"
+          id="treasuryCancel"
+          onclick="cancelTreasuryEdit()"
+          style="display:none;"
+        >
+          BATAL EDIT
+        </button>
+
+      </form>
+    </div>
+
+    <div class="panel">
+      <h3>RIWAYAT TRANSAKSI</h3>
+      <div id="adminTreasuryList">
+        Memuat riwayat transaksi...
+      </div>
+    </div>
+  `;
+
+  await refreshAdminTreasuryList();
+}
+
+
+/* MEMUAT RIWAYAT TRANSAKSI */
+
+async function refreshAdminTreasuryList(){
+
+  const container = $('adminTreasuryList');
+  if(!container) return;
+
+  const { data, error } = await supabase
+    .from('treasury_transactions')
+    .select(`
+      id,
+      transaction_type,
+      category,
+      description,
+      amount,
+      transaction_date,
+      created_at
+    `)
+    .order('transaction_date', { ascending: false })
+    .order('created_at', { ascending: false });
+
+  if(error){
+    container.innerHTML =
+      '<p>Gagal memuat riwayat transaksi.</p>';
+    console.error(error);
+    return;
+  }
+
+  if(!data || data.length === 0){
+    container.innerHTML =
+      '<p>Belum ada transaksi Treasury.</p>';
+    return;
+  }
+
+  container.innerHTML = data.map(item => {
+
+    const isIncome = item.transaction_type === 'income';
+
+    const typeLabel = isIncome
+      ? 'PEMASUKAN'
+      : 'PENGELUARAN';
+
+    const dateLabel = item.transaction_date
+      ? new Date(item.transaction_date + 'T00:00:00')
+          .toLocaleDateString('id-ID')
+      : '-';
+
+    return `
+      <div class="panel">
+
+        <strong>${typeLabel}</strong>
+
+        <p>
+          <b>Kategori:</b>
+          ${treasuryEscape(item.category)}
+        </p>
+
+        <p>
+          <b>Keterangan:</b>
+          ${treasuryEscape(item.description)}
+        </p>
+
+        <p>
+          <b>Nominal:</b>
+          ${treasuryRupiah(item.amount)}
+        </p>
+
+        <p>
+          <b>Tanggal:</b>
+          ${dateLabel}
+        </p>
+
+        <button
+          type="button"
+          onclick="editTreasuryTransaction('${item.id}')"
+        >
+          EDIT
+        </button>
+
+        <button
+          type="button"
+          onclick="deleteTreasuryTransaction('${item.id}')"
+        >
+          HAPUS
+        </button>
+
+      </div>
+    `;
+  }).join('');
+}
+
+
+/* SIMPAN TRANSAKSI BARU / PERBARUI TRANSAKSI */
+
+window.saveTreasuryTransaction = async function(event){
+
+  event.preventDefault();
+
+  if(!currentUser || !isAdmin){
+    alert('Akses khusus administrator.');
+    return;
+  }
+
+  const transactionType = $('treasuryType').value;
+  const category = $('treasuryCategory').value.trim();
+  const description = $('treasuryDescription').value.trim();
+  const amount = Number($('treasuryAmount').value);
+  const transactionDate = $('treasuryDate').value;
+
+  if(!category || !description || !transactionDate ||
+     !Number.isFinite(amount) || amount <= 0){
+    alert('Mohon periksa kembali data transaksi.');
+    return;
+  }
+
+  const button = $('treasurySubmit');
+  button.disabled = true;
+  button.textContent = 'MENYIMPAN...';
+
+  const transactionData = {
+    transaction_type: transactionType,
+    category: category,
+    description: description,
+    amount: amount,
+    transaction_date: transactionDate
+  };
+
+  let result;
+
+  if(editingTreasuryId){
+
+    result = await supabase
+      .from('treasury_transactions')
+      .update(transactionData)
+      .eq('id', editingTreasuryId);
+
+  } else {
+
+    result = await supabase
+      .from('treasury_transactions')
+      .insert({
+        ...transactionData,
+        created_by: currentUser.id
+      });
+  }
+
+  if(result.error){
+
+    console.error(result.error);
+    alert('Transaksi gagal disimpan: ' + result.error.message);
+
+    button.disabled = false;
+    button.textContent = editingTreasuryId
+      ? 'PERBARUI TRANSAKSI'
+      : 'SIMPAN TRANSAKSI';
+
+    return;
+  }
+
+  alert(editingTreasuryId
+    ? 'Transaksi berhasil diperbarui.'
+    : 'Transaksi berhasil disimpan.'
+  );
+
+  editingTreasuryId = null;
+
+  $('treasuryForm').reset();
+  $('treasuryDate').value = treasuryToday();
+
+  button.textContent = 'SIMPAN TRANSAKSI';
+  button.disabled = false;
+
+  $('treasuryCancel').style.display = 'none';
+
+  await refreshAdminTreasuryList();
+
+  if(typeof loadTreasury === 'function'){
+    await loadTreasury();
+  }
+};
+
+
+/* EDIT TRANSAKSI */
+
+window.editTreasuryTransaction = async function(id){
+
+  if(!isAdmin) return;
+
+  const { data, error } = await supabase
+    .from('treasury_transactions')
+    .select('*')
+    .eq('id', id)
+    .single();
+
+  if(error || !data){
+    alert('Data transaksi tidak ditemukan.');
+    return;
+  }
+
+  editingTreasuryId = id;
+
+  $('treasuryType').value = data.transaction_type;
+  $('treasuryCategory').value = data.category || '';
+  $('treasuryDescription').value = data.description || '';
+  $('treasuryAmount').value = data.amount;
+  $('treasuryDate').value = data.transaction_date;
+
+  $('treasurySubmit').textContent = 'PERBARUI TRANSAKSI';
+  $('treasuryCancel').style.display = 'block';
+
+  $('treasuryForm').scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
+};
+
+
+/* BATAL EDIT */
+
+window.cancelTreasuryEdit = function(){
+
+  editingTreasuryId = null;
+
+  $('treasuryForm').reset();
+  $('treasuryDate').value = treasuryToday();
+
+  $('treasurySubmit').textContent = 'SIMPAN TRANSAKSI';
+  $('treasuryCancel').style.display = 'none';
+};
+
+
+/* HAPUS TRANSAKSI */
+
+window.deleteTreasuryTransaction = async function(id){
+
+  if(!isAdmin) return;
+
+  const confirmed = confirm(
+    'Apakah Anda yakin ingin menghapus transaksi ini?'
+  );
+
+  if(!confirmed) return;
+
+  const { error } = await supabase
+    .from('treasury_transactions')
+    .delete()
+    .eq('id', id);
+
+  if(error){
+    console.error(error);
+    alert('Transaksi gagal dihapus: ' + error.message);
+    return;
+  }
+
+  alert('Transaksi berhasil dihapus.');
+
+  await refreshAdminTreasuryList();
+
+  if(typeof loadTreasury === 'function'){
+    await loadTreasury();
+  }
+};
+
+ /* =====================================
    MEMBERSHIP APPLICATION
 ===================================== */
 
