@@ -630,7 +630,62 @@ async function checkAccess(){
  }
 
  updateTreasuryVisibility();
+ updateAdminPanel();
 }
+
+ /* =================================
+   ADMIN PANEL VISIBILITY
+================================= */
+
+function updateAdminPanel(){
+
+ const panel = $('adminPanel');
+
+ if(!panel) return;
+
+ if(isAdmin){
+  panel.classList.remove('hidden');
+ }else{
+  panel.classList.add('hidden');
+ }
+
+}
+
+ /* =================================
+   ROYAL ADMINISTRATOR NAVIGATION
+================================= */
+
+window.adminSection = function(section){
+
+ if(!isAdmin){
+  alert('Akses khusus administrator.');
+  return;
+ }
+
+ const workspace = $('adminWorkspace');
+
+ if(!workspace) return;
+
+ const sections = {
+  applications: 'MEMBERSHIP APPLICATIONS',
+  members: 'MEMBER MANAGEMENT',
+  treasury: 'ROYAL TREASURY',
+  states: 'STATE MANAGEMENT',
+  regions: 'REGION MANAGEMENT'
+ };
+
+ const title = sections[section];
+
+ if(!title) return;
+
+ workspace.innerHTML = `
+  <div class="panel">
+   <h3>${title}</h3>
+   <p>Administrator workspace: ${title}</p>
+   <p>Modul administrasi sedang disiapkan.</p>
+  </div>
+ `;
+};
 
 
 /* =================================
