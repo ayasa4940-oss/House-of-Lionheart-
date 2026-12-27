@@ -696,6 +696,17 @@ window.adminSection = async function(section){
   return;
  }
 
+ if(section === 'states'){
+  await loadAdminStates();
+  return;
+ }
+
+ if(section === 'regions'){
+  await loadAdminRegions();
+  return;
+ }
+ 
+
  workspace.innerHTML = `
   <div class="panel">
    <h3>${title}</h3>
