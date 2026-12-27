@@ -568,6 +568,7 @@ async function checkAccess(){
  currentUser=user || null;
  isApprovedMember=false;
  isAdmin=false;
+ $('adminPanel').classList.add('hidden');
 
  if(!currentUser){
   $('authStatus').textContent=
@@ -605,6 +606,9 @@ async function checkAccess(){
   isApprovedMember=!!data || isAdmin;
 
   if(isAdmin){
+
+   $('adminPanel').classList.remove('hidden');
+
    $('authStatus').textContent=
     'Login sebagai ADMINISTRATOR';
 
