@@ -651,11 +651,12 @@ function updateAdminPanel(){
 
 }
 
- /* =================================
+ 
+/* =================================
    ROYAL ADMINISTRATOR NAVIGATION
 ================================= */
 
-window.adminSection = function(section){
+window.adminSection = async function(section){
 
  if(!isAdmin){
   alert('Akses khusus administrator.');
@@ -663,7 +664,6 @@ window.adminSection = function(section){
  }
 
  const workspace = $('adminWorkspace');
-
  if(!workspace) return;
 
  const sections = {
@@ -675,16 +675,162 @@ window.adminSection = function(section){
  };
 
  const title = sections[section];
-
  if(!title) return;
+
+ if(section === 'applications'){
+  await loadMembershipApplications();
+  return;
+ }
 
  workspace.innerHTML = `
   <div class="panel">
    <h3>${title}</h3>
-   <p>Administrator workspace: ${title}</p>
    <p>Modul administrasi sedang disiapkan.</p>
   </div>
  `;
+};
+
+
+/* =================================
+   MEMBERSHIP APPLICATIONS
+================================= */
+
+async function loadMembershipApplications(){
+
+ const workspace = $('adminWorkspace');
+
+ workspace.innerHTML =
+  '<div class="empty">Memuat pendaftaran anggota...</div>';
+
+ try{
+
+  const {data,error} = await supabase
+   .from('member_applications')
+   .select('id,game_username,game_profile_url,status,created_at')
+   .eq('status','pending')
+   .order('created_at',{ascending:true});
+
+  if(error) throw error;
+
+  if(!data || !data.length){
+   workspace.innerHTML = `
+    <div class="panel">
+     <h3>MEMBERSHIP APPLICATIONS</h3>
+     <p>Tidak ada pendaftaran yang menunggu persetujuan.</p>
+    </div>
+   `;
+   return;
+  }
+
+  workspace.innerHTML = `
+   <div class="panel">
+    <h3>MEMBERSHIP APPLICATIONS</h3>
+    <p>${data.length} pendaftaran menunggu pemeriksaan.</p>
+
+    <div id="applicationList"></div>
+   </div>
+  `;
+
+  $('applicationList').innerHTML = data.map(item => `
+   <article class="member">
+    <h3>${escapeHTML(item.game_username)}</h3>
+
+    <p class="role">STATUS: PENDING</p>
+
+    <p>
+     <a href="${escapeHTML(safeURL(item.game_profile_url))}"
+        target="_blank"
+        rel="noopener noreferrer">
+       VIEW GAME PROFILE ↗
+     </a>
+    </p>
+
+    <small>
+     ${escapeHTML(new Date(item.created_at).toLocaleString('id-ID'))}
+    </small>
+
+    <div style="display:flex;gap:8px;margin-top:12px">
+     <button type="button"
+       onclick="reviewApplication('${item.id}','approved')">
+       SETUJUI
+     </button>
+
+     <button type="button"
+       onclick="reviewApplication('${item.id}','rejected')">
+       TOLAK
+     </button>
+    </div>
+   </article>
+  `).join('');
+
+ }catch(error){
+
+  console.error('Applications:',error);
+
+  workspace.innerHTML = `
+   <div class="empty">
+    Gagal memuat pendaftaran anggota.
+    ${escapeHTML(error.message)}
+   </div>
+  `;
+
+ }
+
+}
+
+
+/* =================================
+   REVIEW MEMBERSHIP APPLICATION
+================================= */
+
+window.reviewApplication = async function(id,decision){
+
+ if(!isAdmin){
+  alert('Akses khusus administrator.');
+  return;
+ }
+
+ const action = decision === 'approved'
+  ? 'menyetujui'
+  : 'menolak';
+
+ if(!confirm('Apakah kamu yakin ingin '+action+' pendaftaran ini?')){
+  return;
+ }
+
+ try{
+
+  const {data,error} = await supabase.rpc(
+   'review_membership_application',
+   {
+    p_application_id:id,
+    p_decision:decision
+   }
+  );
+
+  if(error) throw error;
+
+  alert(
+   decision === 'approved'
+    ? 'Pendaftaran berhasil disetujui.'
+    : 'Pendaftaran berhasil ditolak.'
+  );
+
+  await loadMembershipApplications();
+
+  await Promise.all([
+   loadMembers(),
+   loadRoyalAdministration()
+  ]);
+
+ }catch(error){
+
+  console.error('Review application:',error);
+
+  alert('Gagal memproses pendaftaran: '+error.message);
+
+ }
+
 };
 
 
