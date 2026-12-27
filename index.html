@@ -651,9 +651,10 @@ function updateAdminPanel(){
 
 }
 
+
 /* =================================
    ROYAL ADMINISTRATOR NAVIGATION
-================================= */ 
+================================= */
 
 window.adminSection = async function(section){
 
@@ -683,6 +684,11 @@ window.adminSection = async function(section){
 
  if(section === 'applications'){
   await loadAdminApplications();
+  return;
+ }
+
+ if(section === 'members'){
+  await loadAdminMembers();
   return;
  }
 
