@@ -691,6 +691,11 @@ window.adminSection = async function(section){
   return;
  }
 
+ if(section === 'treasury'){
+  await loadAdminTreasury();
+  return;
+ }
+
  workspace.innerHTML = `
   <div class="panel">
    <h3>${title}</h3>
