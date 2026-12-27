@@ -433,45 +433,63 @@ function setText(id,text){
  if(element) element.textContent=text;
 }
 
+
 /* =================================
    GOOGLE AUTHENTICATION
 ================================= */
 
-async function loginGoogle(){
- try{
-  $('googleLogin').disabled=true;
+async function loginGoogle() {
+  const loginButton = $('googleLogin');
 
-  const redirectTo =
-   window.location.origin + window.location.pathname;
+  try {
+    loginButton.disabled = true;
+    $('authStatus').textContent = 'Menghubungkan ke Google...';
 
-  const {error}=await supabase.auth.signInWithOAuth({
-   provider:'google',
-   options:{redirectTo}
-  });
+    const redirectTo =
+      'https://ayasa4940-oss.github.io/House-of-Lionheart/';
 
-  if(error) throw error;
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: redirectTo
+      }
+    });
 
- }catch(error){
-  console.error(error);
-  $('authStatus').textContent='Google Login gagal: '+error.message;
-  $('googleLogin').disabled=false;
- }
+    if (error) throw error;
+
+    if (data?.url) {
+      window.location.assign(data.url);
+    } else {
+      throw new Error('Google OAuth URL tidak tersedia.');
+    }
+
+  } catch (error) {
+    console.error('Google Login Error:', error);
+
+    $('authStatus').textContent =
+      'Google Login gagal: ' + error.message;
+
+    loginButton.disabled = false;
+  }
 }
 
-async function logout(){
- const {error}=await supabase.auth.signOut();
+async function logout() {
+  try {
+    const { error } = await supabase.auth.signOut();
 
- if(error){
-  console.error(error);
-  $('authStatus').textContent='Logout gagal: '+error.message;
-  return;
- }
+    if (error) throw error;
 
- window.location.reload();
+    window.location.reload();
+
+  } catch (error) {
+    console.error('Logout Error:', error);
+    $('authStatus').textContent = 'Logout gagal: ' + error.message;
+  }
 }
 
-$('googleLogin').addEventListener('click',loginGoogle);
-$('logoutButton').addEventListener('click',logout);
+$('googleLogin').addEventListener('click', loginGoogle);
+$('logoutButton').addEventListener('click', logout);
+
 
 /* =================================
    ADMIN ROLE CHECK
