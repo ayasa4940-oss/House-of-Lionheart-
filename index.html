@@ -1589,7 +1589,7 @@ async function loadAdminTreasury(){
           required
         ></textarea>
 
-        <label>Nominal (Rupiah)</label>
+        <label>Nominal (USD / Dollar)</label>
 
         <input
           type="number"
@@ -1702,9 +1702,9 @@ async function refreshAdminTreasuryList(){
 
         <p>
           <b>Nominal:</b>
-          ${treasuryRupiah(item.amount)}
+          ${money(item.amount)}
         </p>
-
+        
         <p>
           <b>Tanggal:</b>
           ${dateLabel}
