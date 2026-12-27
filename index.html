@@ -651,7 +651,6 @@ function updateAdminPanel(){
 
 }
 
-
 /* =================================
    ROYAL ADMINISTRATOR NAVIGATION
 ================================= */
@@ -698,6 +697,131 @@ window.adminSection = async function(section){
    <p>Modul administrasi sedang disiapkan.</p>
   </div>
  `;
+};
+
+ /* =================================
+   MEMBER MANAGEMENT
+================================= */
+
+async function loadAdminMembers(){
+
+ const workspace = $('adminWorkspace');
+ if(!workspace || !isAdmin) return;
+
+ workspace.innerHTML = `
+  <h3>MEMBER MANAGEMENT</h3>
+  <div class="empty">Memuat daftar anggota...</div>
+ `;
+
+ try {
+
+  const { data, error } = await supabase
+   .from('member_directory')
+   .select('id,auth_user_id,game_account_name,game_account_url,role,created_at')
+   .order('game_account_name', { ascending: true });
+
+  if(error) throw error;
+
+  if(!data || data.length === 0){
+   workspace.innerHTML = `
+    <h3>MEMBER MANAGEMENT</h3>
+    <div class="empty">Belum ada anggota resmi.</div>
+   `;
+   return;
+  }
+
+  workspace.innerHTML = `
+   <h3>MEMBER MANAGEMENT</h3>
+   <p>${data.length} anggota resmi.</p>
+
+   <div class="directory">
+    ${data.map(member => {
+
+     const role = String(member.role || 'member').toLowerCase();
+     const userId = escapeHTML(member.auth_user_id || '');
+     const url = safeURL(member.game_account_url);
+
+     let action = '';
+
+     if(!member.auth_user_id){
+      action = '<span class="empty">Akun belum terhubung</span>';
+     } else if(member.auth_user_id === currentUser?.id){
+      action = '<span class="empty">CURRENT ADMINISTRATOR</span>';
+     } else {
+      action = `
+       <button type="button"
+        onclick="changeMemberRole('${userId}','${role === 'admin' ? 'member' : 'admin'}')">
+        ${role === 'admin' ? 'DEMOTE TO MEMBER' : 'PROMOTE TO ADMIN'}
+       </button>
+      `;
+     }
+
+     return `
+      <article class="admin-card">
+       <h3>${escapeHTML(member.game_account_name || 'Unnamed Member')}</h3>
+       <span class="role">${escapeHTML(role.toUpperCase())}</span>
+       ${url !== '#' ? `<p><a href="${url}" target="_blank" rel="noopener">Game Profile</a></p>` : ''}
+       ${action}
+      </article>
+     `;
+
+    }).join('')}
+   </div>
+  `;
+
+ } catch(error) {
+  console.error(error);
+  workspace.innerHTML = `
+   <h3>MEMBER MANAGEMENT</h3>
+   <div class="empty">Gagal memuat anggota: ${escapeHTML(error.message)}</div>
+  `;
+ }
+}
+
+
+/* =================================
+   CHANGE MEMBER ROLE
+================================= */
+
+window.changeMemberRole = async function(userId, newRole){
+
+ if(!isAdmin){
+  alert('Akses khusus administrator.');
+  return;
+ }
+
+ if(!userId || !['admin','member'].includes(newRole)){
+  alert('Data perubahan tidak valid.');
+  return;
+ }
+
+ const confirmation = confirm(
+  newRole === 'admin'
+   ? 'Jadikan anggota ini sebagai administrator?'
+   : 'Turunkan administrator ini menjadi anggota biasa?'
+ );
+
+ if(!confirmation) return;
+
+ try {
+
+  const { error } = await supabase.rpc('manage_member_role', {
+   p_member_user_id: userId,
+   p_new_role: newRole
+  });
+
+  if(error) throw error;
+
+  alert('Peran anggota berhasil diperbarui.');
+
+  await loadAdminMembers();
+  await loadMembers();
+  await loadRoyalAdministration();
+
+ } catch(error) {
+  console.error(error);
+  alert('Gagal mengubah peran: ' + error.message);
+ }
 };
 
 
