@@ -388,29 +388,6 @@ footer small{display:block;margin-top:20px;color:#b8b0a2}
 import { supabase } from './supabase.js';
 
 const $ = id => document.getElementById(id);
-
- alert('SCRIPT HOUSE OF LIONHEART BERJALAN');
-
-async function testSupabase() {
-  try {
-    const { data, error } = await supabase
-      .from('states')
-      .select('id')
-      .limit(1);
-
-    if (error) {
-      alert('SUPABASE ERROR: ' + error.message);
-      return;
-    }
-
-    alert('SUPABASE BERHASIL! Data ditemukan: ' + data.length);
-
-  } catch (error) {
-    alert('ERROR: ' + error.message);
-  }
-}
-
-testSupabase();
  
 let currentUser = null;
 let isApprovedMember = false;
@@ -519,18 +496,16 @@ $('logoutButton').addEventListener('click', logout);
 ================================= */
 
 async function checkAdminRole(userId) {
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', userId)
-    .maybeSingle();
+  const { data, error } = await supabase.rpc(
+    'is_lionheart_admin'
+  );
 
   if (error) {
     console.error('Admin role check:', error);
     return false;
   }
 
-  return String(data?.role || '').toLowerCase() === 'admin';
+  return data === true;
 }
 
 /* =================================
@@ -1167,8 +1142,6 @@ supabase.auth.onAuthStateChange((event,session)=>{
 /* =================================
    INITIALIZATION
 ================================= */
-
-let refreshRunning = false;
 
 async function initialize(){
 
