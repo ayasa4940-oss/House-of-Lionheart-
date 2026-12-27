@@ -446,7 +446,7 @@ async function loginGoogle() {
     $('authStatus').textContent = 'Menghubungkan ke Google...';
 
     const redirectTo =
-      'https://ayasa4940-oss.github.io/House-of-Lionheart/';
+  window.location.origin + window.location.pathname;
 
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
