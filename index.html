@@ -1169,29 +1169,14 @@ await initialize();
 ================================= */
 
 setInterval(()=>{
-  loadStates();
-},60000);
-
-setInterval(()=>{
-  loadMembers();
-  loadRoyalAdministration();
-},60000);
-
-setInterval(()=>{
-  if(currentUser && isApprovedMember){
-    loadTreasury();
-  }
-},60000);
-
-setInterval(()=>{
   if(!refreshRunning){
-    initialize();
-  }
-},60000);
+    loadStates();
+    loadMembers();
+    loadRoyalAdministration();
 
-setInterval(()=>{
-  if(!refreshRunning){
-    initialize();
+    if(currentUser && isApprovedMember){
+      loadTreasury();
+    }
   }
 },60000);
 
