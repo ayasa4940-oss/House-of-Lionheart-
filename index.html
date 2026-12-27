@@ -1127,15 +1127,17 @@ supabase.auth.onAuthStateChange((event,session)=>{
 });
 
 
-/* =====================================
+/* =================================
    INITIALIZATION
-===================================== */
+================================= */
+
+let refreshRunning = false;
 
 async function initialize(){
 
   if(refreshRunning) return;
 
-  refreshRunning=true;
+  refreshRunning = true;
 
   try{
 
@@ -1143,13 +1145,17 @@ async function initialize(){
 
     await Promise.all([
       loadMembers(),
-      loadAdministration(),
+      loadRoyalAdministration(),
       loadStates()
     ]);
 
+  }catch(error){
+
+    console.error('Initialization:',error);
+
   }finally{
 
-    refreshRunning=false;
+    refreshRunning = false;
 
   }
 
@@ -1158,9 +1164,9 @@ async function initialize(){
 await initialize();
 
 
-/* =====================================
+/* =================================
    AUTOMATIC DATA REFRESH
-===================================== */
+================================= */
 
 setInterval(()=>{
   loadStates();
@@ -1168,12 +1174,18 @@ setInterval(()=>{
 
 setInterval(()=>{
   loadMembers();
-  loadAdministration();
+  loadRoyalAdministration();
 },60000);
 
 setInterval(()=>{
   if(currentUser && isApprovedMember){
     loadTreasury();
+  }
+},60000);
+
+setInterval(()=>{
+  if(!refreshRunning){
+    initialize();
   }
 },60000);
 
