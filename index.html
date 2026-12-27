@@ -1524,7 +1524,7 @@ async function loadTreasury(){
 
 let editingTreasuryId = null;
 
-const treasuryRupiah = value => money(value);
+const treasuryUSD = value => money(value);
 
 const treasuryEscape = value =>
   String(value ?? '').replace(/[&<>"']/g, char => ({
