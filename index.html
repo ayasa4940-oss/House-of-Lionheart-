@@ -776,4 +776,413 @@ async function openState(stateId) {
   const detail = $('stateDetail');
   const content = $('stateDetailContent');
 
-  detail.classList.remove('hidden');
+detail.classList.remove('hidden');
+
+if(!currentUser || !isApprovedMember){
+  content.innerHTML=`
+    <h3>Member Access Required</h3>
+    <p>
+      Login Google dan status anggota resmi
+      diperlukan untuk membuka detail State.
+    </p>
+    <a class="btn" href="#membership">MEMBER LOGIN</a>
+  `;
+
+  detail.scrollIntoView({behavior:'smooth'});
+  return;
+}
+
+content.innerHTML=
+  '<div class="empty">Memuat informasi State...</div>';
+
+detail.scrollIntoView({behavior:'smooth'});
+
+try{
+  const {data:state,error:stateError}=await supabase
+    .from('states')
+    .select('id,name,description,symbol')
+    .eq('id',stateId)
+    .single();
+
+  if(stateError) throw stateError;
+
+  const {data:regions,error:regionError}=await supabase
+    .from('regions')
+    .select('id,name,description')
+    .eq('state_id',stateId)
+    .order('name',{ascending:true});
+
+  if(regionError) throw regionError;
+
+  content.innerHTML=`
+    <div class="emblem">
+      ${escapeHTML(state.symbol || '⚑')}
+    </div>
+
+    <h2>${escapeHTML(state.name)}</h2>
+
+    <p>${escapeHTML(state.description || '')}</p>
+
+    <h3>REGIONS</h3>
+
+    <div class="region-grid">
+      ${
+        regions && regions.length
+        ? regions.map(region=>`
+          <article class="card">
+            <h3>${escapeHTML(region.name)}</h3>
+            <p>${escapeHTML(region.description || '')}</p>
+          </article>
+        `).join('')
+        : '<div class="empty">Belum ada region terdaftar.</div>'
+      }
+    </div>
+  `;
+
+}catch(error){
+  console.error('State detail:',error);
+
+  content.innerHTML=
+    '<div class="empty">Gagal memuat informasi State dan region.</div>';
+}
+
+}
+
+$('stateList').addEventListener('click',event=>{
+  const button=event.target.closest('[data-state-id]');
+
+  if(button) openState(button.dataset.stateId);
+});
+
+$('closeState').addEventListener('click',()=>{
+  $('stateDetail').classList.add('hidden');
+
+  $('states').scrollIntoView({behavior:'smooth'});
+});
+
+
+/* =====================================
+   CENTRAL ROYAL TREASURY
+===================================== */
+
+async function loadTreasury(){
+
+  if(!currentUser || !isApprovedMember) return;
+
+  const container=$('transactionList');
+
+  try{
+
+    const {data,error}=await supabase
+      .from('treasury_transactions')
+      .select(`
+        id,
+        transaction_type,
+        category,
+        description,
+        amount,
+        transaction_date,
+        created_at
+      `)
+      .order('transaction_date',{ascending:false})
+      .order('created_at',{ascending:false});
+
+    if(error) throw error;
+
+    const transactions=data || [];
+
+    let income=0;
+    let expense=0;
+
+    transactions.forEach(item=>{
+
+      const amount=Number(item.amount);
+
+      if(!Number.isFinite(amount) || amount<0){
+        throw new Error('Nominal transaksi tidak valid.');
+      }
+
+      if(item.transaction_type==='income'){
+        income+=amount;
+      }
+
+      if(item.transaction_type==='expense'){
+        expense+=amount;
+      }
+
+    });
+
+    const balance=income-expense;
+
+    $('balance').textContent=money(balance);
+    $('totalIncome').textContent=money(income);
+    $('totalExpense').textContent=money(expense);
+
+    $('totalTransactions').textContent=transactions.length;
+
+    if(!transactions.length){
+
+      container.innerHTML=
+        '<div class="empty">Belum ada transaksi.</div>';
+
+    }else{
+
+      container.innerHTML=transactions.map(item=>{
+
+        const isIncome=item.transaction_type==='income';
+
+        return `
+          <div class="transaction">
+
+            <div>
+              <strong>${escapeHTML(item.description)}</strong>
+
+              <small>
+                ${escapeHTML(item.category || '')}
+                ${escapeHTML(item.transaction_date || '')}
+              </small>
+            </div>
+
+            <strong class="${isIncome?'income':'expense'}">
+              ${isIncome?'+':'-'}${money(item.amount)}
+            </strong>
+
+          </div>
+        `;
+
+      }).join('');
+
+    }
+
+    $('treasuryUpdated').textContent=
+      'Last updated: '+new Date().toLocaleString('id-ID');
+
+  }catch(error){
+
+    console.error('Treasury:',error);
+
+    $('balance').textContent='Unavailable';
+    $('totalIncome').textContent='—';
+    $('totalExpense').textContent='—';
+    $('totalTransactions').textContent='—';
+
+    container.innerHTML=
+      '<div class="empty">Gagal memuat Treasury. Periksa izin akses dan struktur tabel.</div>';
+
+  }
+
+}
+
+
+/* =====================================
+   MEMBERSHIP APPLICATION
+===================================== */
+
+const form=$('registrationForm');
+const button=$('submitButton');
+
+form.addEventListener('submit',async event=>{
+
+  event.preventDefault();
+
+  if(!currentUser){
+    showMessage('Login Google terlebih dahulu.','error');
+    return;
+  }
+
+  if(isApprovedMember){
+    showMessage(
+      'Akun ini sudah terdaftar sebagai anggota resmi.',
+      'error'
+    );
+    return;
+  }
+
+  const username=$('gameUsername').value.trim();
+  const profile=$('gameProfile').value.trim();
+
+  if(username.length<2 || username.length>40){
+    showMessage(
+      'Nama akun harus terdiri dari 2-40 karakter.',
+      'error'
+    );
+    return;
+  }
+
+  let profileURL;
+
+  try{
+
+    profileURL=new URL(profile);
+
+    if(!['https:','http:'].includes(profileURL.protocol)){
+      throw new Error('Invalid URL');
+    }
+
+  }catch{
+
+    showMessage('Link profil Diplomacia tidak valid.','error');
+    return;
+
+  }
+
+  button.disabled=true;
+  button.textContent='SENDING...';
+
+  try{
+
+    // Cek apakah pengguna sudah pernah mengajukan permohonan.
+
+    const {data:existing,error:checkError}=await supabase
+      .from('member_applications')
+      .select('id,status')
+      .eq('auth_user_id',currentUser.id)
+      .maybeSingle();
+
+    if(checkError) throw checkError;
+
+    if(existing){
+
+      const status=String(existing.status).toLowerCase();
+
+      if(status==='pending'){
+        throw new Error(
+          'Pengajuan Anda masih menunggu persetujuan administrator.'
+        );
+      }
+
+      if(status==='approved'){
+        throw new Error(
+          'Pengajuan Anda sudah disetujui. Silakan login kembali.'
+        );
+      }
+
+      if(status==='rejected'){
+        throw new Error(
+          'Pengajuan sebelumnya ditolak. Hubungi administrator untuk tindak lanjut.'
+        );
+      }
+
+      throw new Error(
+        'Anda sudah memiliki pengajuan sebelumnya. Hubungi administrator.'
+      );
+
+    }
+
+    const {error}=await supabase
+      .from('member_applications')
+      .insert([{
+        auth_user_id:currentUser.id,
+        game_username:username,
+        game_profile_url:profileURL.href,
+        status:'pending'
+      }]);
+
+    if(error) throw error;
+
+    showMessage(
+      'Pendaftaran berhasil dikirim. Silakan menunggu persetujuan administrator.',
+      'success'
+    );
+
+    form.reset();
+
+    $('applicationStatus').textContent=
+      'APPLICATION SUBMITTED - WAITING FOR APPROVAL';
+
+  }catch(error){
+
+    console.error('Application:',error);
+
+    showMessage(
+      'Pendaftaran gagal. '+error.message,
+      'error'
+    );
+
+  }finally{
+
+    button.disabled=false;
+
+    button.textContent='SUBMIT MEMBERSHIP APPLICATION';
+
+  }
+
+});
+
+
+/* =====================================
+   AUTHENTICATION STATE CHANGES
+===================================== */
+
+supabase.auth.onAuthStateChange((event,session)=>{
+
+  if(event==='SIGNED_IN' || event==='SIGNED_OUT'){
+
+    setTimeout(async()=>{
+      await initialize();
+    },100);
+
+  }
+
+});
+
+
+/* =====================================
+   INITIALIZATION
+===================================== */
+
+async function initialize(){
+
+  if(refreshRunning) return;
+
+  refreshRunning=true;
+
+  try{
+
+    await checkAccess();
+
+    await Promise.all([
+      loadMembers(),
+      loadAdministration(),
+      loadStates()
+    ]);
+
+  }finally{
+
+    refreshRunning=false;
+
+  }
+
+}
+
+await initialize();
+
+
+/* =====================================
+   AUTOMATIC DATA REFRESH
+===================================== */
+
+setInterval(()=>{
+  loadStates();
+},60000);
+
+setInterval(()=>{
+  loadMembers();
+  loadAdministration();
+},60000);
+
+setInterval(()=>{
+  if(currentUser && isApprovedMember){
+    loadTreasury();
+  }
+},60000);
+
+setInterval(()=>{
+  if(!refreshRunning){
+    initialize();
+  }
+},60000);
+
+</script>
+</body>
+</html>
