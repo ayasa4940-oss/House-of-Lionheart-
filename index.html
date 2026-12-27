@@ -543,9 +543,13 @@ async function checkAccess(){
  $('logoutButton').classList.remove('hidden');
 
  $('authStatus').textContent=
-  'Memeriksa status keanggotaan...';
+  'Memeriksa status akses...';
 
  try{
+  // Periksa administrator melalui admin_roles
+  isAdmin=await checkAdminRole(currentUser.id);
+
+  // Periksa keanggotaan melalui member_directory
   const {data,error}=await supabase
    .from('member_directory')
    .select('game_account_name,role,auth_user_id')
@@ -554,14 +558,17 @@ async function checkAccess(){
 
   if(error) throw error;
 
-  isAdmin=await checkAdminRole(currentUser.id);
+  // Administrator otomatis memperoleh akses anggota
+  isApprovedMember=!!data || isAdmin;
 
-  if(data){
-   isApprovedMember=true;
+  if(isAdmin){
+   $('authStatus').textContent=
+    'Login sebagai ADMINISTRATOR';
 
+  }else if(data){
    $('authStatus').textContent=
     'Login sebagai '+data.game_account_name+
-    ' · '+(isAdmin?'ADMINISTRATOR':'ANGGOTA RESMI');
+    ' · ANGGOTA RESMI';
 
   }else{
    $('authStatus').textContent=
@@ -569,14 +576,15 @@ async function checkAccess(){
   }
 
  }catch(error){
-  console.error('Membership check:',error);
+  console.error('Access check:',error);
 
   $('authStatus').textContent=
-   'Tidak dapat memeriksa status keanggotaan. Periksa izin member_directory.';
+   'Tidak dapat memeriksa status akses. Periksa izin database.';
  }
 
  updateTreasuryVisibility();
 }
+
 
 /* =================================
    TREASURY VISIBILITY
