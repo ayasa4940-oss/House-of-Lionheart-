@@ -3191,6 +3191,7 @@ async function loadAdminFactories(){
  }
 }
 
+
 /* =================================
    SAVE FACTORY
 ================================= */
@@ -3204,10 +3205,9 @@ async function saveAdminFactory(event){
  const name = $('adminFactoryName').value.trim();
  const region = $('adminFactoryRegion').value;
  const wage = $('adminFactoryWage').value.trim();
- const level = Number($('adminFactoryLevel').value);
+ const profileUrl = $('adminFactoryProfile').value.trim();
 
- if(!name || !region || !wage ||
-    !Number.isInteger(level) || level < 1){
+ if(!name || !region || !wage || !profileUrl){
 
   alert('Periksa kembali seluruh data pabrik.');
   return;
@@ -3226,7 +3226,7 @@ async function saveAdminFactory(event){
     name,
     region,
     wage,
-    level
+    profile_url: profileUrl
    });
 
   if(error) throw error;
@@ -3245,7 +3245,6 @@ async function saveAdminFactory(event){
   button.textContent = 'SAVE FACTORY';
  }
 }
-
 
 /* =================================
    EDIT FACTORY
