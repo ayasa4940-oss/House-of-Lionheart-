@@ -2160,6 +2160,302 @@ window.deleteAdminState = async function(id){
  }
 };
 
+ 
+/* =================================
+   REGION MANAGEMENT
+================================= */
+
+async function loadAdminRegions(){
+
+ const workspace = $('adminWorkspace');
+
+ if(!workspace || !isAdmin) return;
+
+ workspace.innerHTML = `
+  <h3>REGION MANAGEMENT</h3>
+  <div class="empty">Memuat daftar Region...</div>
+ `;
+
+ try{
+
+  const {data:states,error:stateError} = await supabase
+   .from('states')
+   .select('id,name')
+   .order('name',{ascending:true});
+
+  if(stateError) throw stateError;
+
+  const {data:regions,error:regionError} = await supabase
+   .from('regions')
+   .select('id,state_id,name,description,created_at')
+   .order('name',{ascending:true});
+
+  if(regionError) throw regionError;
+
+  workspace.innerHTML = `
+   <h3>REGION MANAGEMENT</h3>
+
+   <div class="panel">
+    <h3>ADD NEW REGION</h3>
+
+    <form id="regionForm">
+
+     <label>Select State</label>
+
+     <select id="regionState" required>
+      <option value="">-- Select State --</option>
+      ${(states || []).map(state=>`
+       <option value="${state.id}">
+        ${escapeHTML(state.name)}
+       </option>
+      `).join('')}
+     </select>
+
+     <label>Region Name</label>
+
+     <input
+      id="regionName"
+      type="text"
+      maxlength="100"
+      required
+      placeholder="Enter region name"
+     >
+
+     <label>Description</label>
+
+     <textarea
+      id="regionDescription"
+      maxlength="1000"
+      placeholder="Enter region description"
+     ></textarea>
+
+     <button type="submit">SAVE REGION</button>
+
+    </form>
+   </div>
+
+   <h3>REGISTERED REGIONS (${regions.length})</h3>
+
+   <div class="directory">
+
+    ${regions.length ? regions.map(region=>{
+
+     const parent = states.find(
+      state=>state.id === region.state_id
+     );
+
+     return `
+      <article class="admin-card">
+
+       <h3>${escapeHTML(region.name)}</h3>
+
+       <p class="role">
+        STATE: ${escapeHTML(parent?.name || 'Unknown State')}
+       </p>
+
+       <p>${escapeHTML(region.description || '')}</p>
+
+       <button
+        type="button"
+        onclick="editAdminRegion('${region.id}')">
+        EDIT REGION
+       </button>
+
+       <button
+        type="button"
+        onclick="deleteAdminRegion('${region.id}')">
+        DELETE REGION
+       </button>
+
+      </article>
+     `;
+
+    }).join('') : `
+     <div class="empty">Belum ada Region terdaftar.</div>
+    `}
+
+   </div>
+  `;
+
+  $('regionForm').addEventListener(
+   'submit',
+   saveAdminRegion
+  );
+
+ }catch(error){
+
+  console.error(error);
+
+  workspace.innerHTML = `
+   <div class="empty">
+    Gagal memuat Region: ${escapeHTML(error.message)}
+   </div>
+  `;
+ }
+}
+
+
+/* =================================
+   SAVE NEW REGION
+================================= */
+
+async function saveAdminRegion(event){
+
+ event.preventDefault();
+
+ if(!isAdmin) return;
+
+ const stateId = $('regionState').value;
+ const name = $('regionName').value.trim();
+ const description = $('regionDescription').value.trim();
+
+ if(!stateId || !name){
+  alert('State dan nama Region wajib diisi.');
+  return;
+ }
+
+ try{
+
+  const {error} = await supabase
+   .from('regions')
+   .insert({
+    state_id:stateId,
+    name:name,
+    description:description
+   });
+
+  if(error) throw error;
+
+  alert('Region berhasil ditambahkan.');
+
+  await loadAdminRegions();
+
+ }catch(error){
+
+  console.error(error);
+
+  alert('Gagal menambahkan Region: '+error.message);
+ }
+}
+
+
+/* =================================
+   EDIT REGION
+================================= */
+
+window.editAdminRegion = async function(id){
+
+ if(!isAdmin) return;
+
+ const {data,error} = await supabase
+  .from('regions')
+  .select('*')
+  .eq('id',id)
+  .single();
+
+ if(error || !data){
+  alert('Data Region tidak ditemukan.');
+  return;
+ }
+
+ const {data:states,error:stateError} = await supabase
+  .from('states')
+  .select('id,name')
+  .order('name');
+
+ if(stateError){
+  alert('Gagal mengambil daftar State.');
+  return;
+ }
+
+ const stateOptions = states.map(state=>
+  `${state.id} = ${state.name}`
+ ).join('\n');
+
+ const newStateId = prompt(
+  'Masukkan ID State baru:\n'+stateOptions,
+  data.state_id
+ );
+
+ if(newStateId === null) return;
+
+ if(!states.some(state=>state.id === newStateId)){
+  alert('State tidak ditemukan.');
+  return;
+ }
+
+ const name = prompt('Nama Region:',data.name);
+ if(name === null) return;
+
+ const description = prompt(
+  'Deskripsi Region:',
+  data.description || ''
+ );
+
+ if(description === null) return;
+
+ if(!name.trim()){
+  alert('Nama Region wajib diisi.');
+  return;
+ }
+
+ try{
+
+  const {error:updateError} = await supabase
+   .from('regions')
+   .update({
+    state_id:newStateId,
+    name:name.trim(),
+    description:description.trim()
+   })
+   .eq('id',id);
+
+  if(updateError) throw updateError;
+
+  alert('Region berhasil diperbarui.');
+
+  await loadAdminRegions();
+
+ }catch(error){
+
+  alert('Gagal memperbarui Region: '+error.message);
+ }
+};
+
+
+/* =================================
+   DELETE REGION
+================================= */
+
+window.deleteAdminRegion = async function(id){
+
+ if(!isAdmin) return;
+
+ if(!confirm(
+  'Apakah kamu yakin ingin menghapus Region ini?'
+ )) return;
+
+ try{
+
+  const {error} = await supabase
+   .from('regions')
+   .delete()
+   .eq('id',id);
+
+  if(error) throw error;
+
+  alert('Region berhasil dihapus.');
+
+  await loadAdminRegions();
+
+ }catch(error){
+
+  console.error(error);
+
+  alert('Gagal menghapus Region: '+error.message);
+ }
+};
+
 
  /* =====================================
    MEMBERSHIP APPLICATION
