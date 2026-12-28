@@ -3209,11 +3209,24 @@ async function saveAdminFactory(event){
  const name = $('adminFactoryName').value.trim();
  const region = $('adminFactoryRegion').value;
  const wage = $('adminFactoryWage').value.trim();
- const profileUrl = $('adminFactoryProfile').value.trim();
+ const profileUrl = $('adminFactoryProfileUrl').value.trim();
 
  if(!name || !region || !wage || !profileUrl){
 
-  alert('Periksa kembali seluruh data pabrik.');
+  alert('Periksa kembali seluruh data Factory.');
+  return;
+ }
+
+ // Validasi URL
+ try{
+  const url = new URL(profileUrl);
+
+  if(!['https:','http:'].includes(url.protocol)){
+   throw new Error('Invalid URL');
+  }
+
+ }catch{
+  alert('Masukkan Factory Profile URL yang valid.');
   return;
  }
 
@@ -3230,7 +3243,8 @@ async function saveAdminFactory(event){
     name,
     region,
     wage,
-    profile_url: profileUrl
+    profile_url: profileUrl,
+    level: 1
    });
 
   if(error) throw error;
@@ -3241,7 +3255,7 @@ async function saveAdminFactory(event){
 
  }catch(error){
 
-  console.error(error);
+  console.error('Save Factory:',error);
 
   alert('Gagal menyimpan Factory: '+error.message);
 
