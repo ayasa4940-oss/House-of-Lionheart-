@@ -1403,6 +1403,21 @@ async function loadStates() {
   }
 }
 
+ /* =====================================
+   STATE CLICK EVENT
+===================================== */
+
+$('stateList').addEventListener('click', event => {
+
+  const button = event.target.closest('[data-state-id]');
+
+  if (!button) return;
+
+  const stateId = button.dataset.stateId;
+
+  openState(stateId);
+
+});
 
 /* =====================================
    OPEN STATE AND REGIONS
