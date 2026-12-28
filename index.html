@@ -1944,33 +1944,38 @@ async function openRegion(regionName, target) {
           ${factories.length} Factory Registered
         </p>
 
-        ${factories.map(factory => `
+ ${factories.map(factory => `
 
-          <article class="admin-card">
+  <article class="admin-card factory-public-card">
 
-            <div class="symbol">🏭</div>
+    <div class="factory-heading">
 
-            <h3>${escapeHTML(factory.name)}</h3>
+      <span class="symbol">🏭</span>
 
-            <p>
-              Worker Wage:
-              $${escapeHTML(factory.wage)}
-            </p>
+      <h3>${escapeHTML(factory.name)}</h3>
 
-            ${factory.profile_url ? `
-              <p>
-                <a
-                  href="${safeURL(factory.profile_url)}"
-                  target="_blank"
-                  rel="noopener noreferrer">
-                  VIEW FACTORY PROFILE ↗
-                </a>
-              </p>
-            ` : ''}
+    </div>
 
-          </article>
+    <div class="factory-info">
 
-        `).join('')}
+      <span>
+        Worker Wage: $${escapeHTML(factory.wage)}
+      </span>
+
+      <a
+        href="${escapeHTML(safeURL(factory.profile_url || ''))}"
+        target="_blank"
+        rel="noopener noreferrer"
+        ${!factory.profile_url ? 'hidden' : ''}
+      >
+        VIEW FACTORY PROFILE ↗
+      </a>
+
+    </div>
+
+  </article>
+
+`).join('')}
 
       </div>
 
