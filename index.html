@@ -1344,93 +1344,231 @@ async function loadStates() {
 ===================================== */
 
 async function openState(stateId) {
+
   const detail = $('stateDetail');
   const content = $('stateDetailContent');
 
-detail.classList.remove('hidden');
-
-if(!currentUser || !isApprovedMember){
-  content.innerHTML=`
-    <h3>Member Access Required</h3>
-    <p>
-      Login Google dan status anggota resmi
-      diperlukan untuk membuka detail State.
-    </p>
-    <a class="btn" href="#membership">MEMBER LOGIN</a>
-  `;
-
+  detail.classList.remove('hidden');
   detail.scrollIntoView({behavior:'smooth'});
-  return;
+
+  // PUBLIC ACCESS RESTRICTION
+  if (!currentUser || (!isApprovedMember && !isAdmin)) {
+
+    content.innerHTML = `
+      <h3>MEMBER ACCESS REQUIRED</h3>
+      <p>
+        Hanya anggota resmi dan administrator
+        yang dapat melihat detail State, Region,
+        dan Factory.
+      </p>
+      <a class="btn" href="#membership">MEMBER LOGIN</a>
+    `;
+
+    return;
+  }
+
+  content.innerHTML =
+    '<div class="empty">Memuat informasi State...</div>';
+
+  try {
+
+    // LOAD STATE
+    const {data:state,error:stateError} = await supabase
+      .from('states')
+      .select('id,name,description,symbol')
+      .eq('id',stateId)
+      .single();
+
+    if(stateError) throw stateError;
+
+    // LOAD REGIONS
+    const {data:regions,error:regionError} = await supabase
+      .from('regions')
+      .select('id,name,description')
+      .eq('state_id',stateId)
+      .order('name',{ascending:true});
+
+    if(regionError) throw regionError;
+
+    content.innerHTML = `
+
+      <div class="emblem">
+        ${escapeHTML(state.symbol || '⚑')}
+      </div>
+
+      <h2>${escapeHTML(state.name)}</h2>
+
+      <p>${escapeHTML(state.description || '')}</p>
+
+      <h3>REGIONS OF ${escapeHTML(state.name)}</h3>
+
+      <div class="region-grid">
+
+        ${
+          regions && regions.length
+          ? regions.map(region => `
+
+            <article class="card">
+
+              <button
+                type="button"
+                class="state-button"
+                data-region-name="${escapeHTML(region.name)}">
+
+                <div class="symbol">🏛️</div>
+
+                <h3>${escapeHTML(region.name)}</h3>
+
+                <p>
+                  ${escapeHTML(region.description || '')}
+                </p>
+
+                <span class="role">
+                  VIEW FACTORIES ↓
+                </span>
+
+              </button>
+
+              <div class="region-factories hidden"></div>
+
+            </article>
+
+          `).join('')
+          : '<div class="empty">Belum ada Region terdaftar.</div>'
+        }
+
+      </div>
+
+    `;
+
+  } catch(error) {
+
+    console.error('State detail:',error);
+
+    content.innerHTML = `
+      <div class="empty">
+        Gagal memuat State dan Region:
+        ${escapeHTML(error.message)}
+      </div>
+    `;
+
+  }
+
 }
 
-content.innerHTML=
-  '<div class="empty">Memuat informasi State...</div>';
 
-detail.scrollIntoView({behavior:'smooth'});
+/* =====================================
+   OPEN REGION AND FACTORIES
+===================================== */
 
-try{
-  const {data:state,error:stateError}=await supabase
-    .from('states')
-    .select('id,name,description,symbol')
-    .eq('id',stateId)
-    .single();
+async function openRegion(regionName, target) {
 
-  if(stateError) throw stateError;
+  const factoryContainer =
+    target.parentElement.querySelector('.region-factories');
 
-  const {data:regions,error:regionError}=await supabase
-    .from('regions')
-    .select('id,name,description')
-    .eq('state_id',stateId)
-    .order('name',{ascending:true});
+  if(!factoryContainer) return;
 
-  if(regionError) throw regionError;
+  // Toggle jika Region diklik kembali
+  if(!factoryContainer.classList.contains('hidden')) {
+    factoryContainer.classList.add('hidden');
+    return;
+  }
 
-  content.innerHTML=`
-    <div class="emblem">
-      ${escapeHTML(state.symbol || '⚑')}
-    </div>
+  factoryContainer.classList.remove('hidden');
 
-    <h2>${escapeHTML(state.name)}</h2>
-
-    <p>${escapeHTML(state.description || '')}</p>
-
-    <h3>REGIONS</h3>
-
-    <div class="region-grid">
-      ${
-        regions && regions.length
-        ? regions.map(region=>`
-          <article class="card">
-            <h3>${escapeHTML(region.name)}</h3>
-            <p>${escapeHTML(region.description || '')}</p>
-          </article>
-        `).join('')
-        : '<div class="empty">Belum ada region terdaftar.</div>'
-      }
-    </div>
+  factoryContainer.innerHTML = `
+    <div class="empty">Memuat daftar Factory...</div>
   `;
 
-}catch(error){
-  console.error('State detail:',error);
+  try {
 
-  content.innerHTML=
-    '<div class="empty">Gagal memuat informasi State dan region.</div>';
+    // AMBIL FACTORY BERDASARKAN NAMA REGION
+    const {data:factories,error} = await supabase
+      .from('factories')
+      .select('id,name,region,wage,level')
+      .eq('region',regionName)
+      .order('name',{ascending:true});
+
+    if(error) throw error;
+
+    if(!factories || factories.length === 0) {
+
+      factoryContainer.innerHTML = `
+        <div class="empty">
+          Belum ada Factory di Region ini.
+        </div>
+      `;
+
+      return;
+    }
+
+    factoryContainer.innerHTML = `
+
+      <div class="region-detail">
+
+        <h3>FACTORIES</h3>
+
+        <p>
+          ${factories.length} Factory Registered
+        </p>
+
+        ${factories.map(factory => `
+
+          <article class="admin-card">
+
+            <div class="symbol">🏭</div>
+
+            <h3>${escapeHTML(factory.name)}</h3>
+
+            <p>
+              Worker Wage:
+              $${escapeHTML(factory.wage)}
+            </p>
+
+            <p>
+              Factory Level:
+              ${escapeHTML(factory.level)}
+            </p>
+
+          </article>
+
+        `).join('')}
+
+      </div>
+
+    `;
+
+  } catch(error) {
+
+    console.error('Factory loading:',error);
+
+    factoryContainer.innerHTML = `
+      <div class="empty">
+        Gagal memuat Factory:
+        ${escapeHTML(error.message)}
+      </div>
+    `;
+
+  }
+
 }
 
-}
 
-$('stateList').addEventListener('click',event=>{
-  const button=event.target.closest('[data-state-id]');
+/* =====================================
+   REGION CLICK EVENT
+===================================== */
 
-  if(button) openState(button.dataset.stateId);
+$('stateDetailContent').addEventListener('click',event => {
+
+  const button = event.target.closest('[data-region-name]');
+
+  if(!button) return;
+
+  openRegion(button.dataset.regionName,button);
+
 });
 
-$('closeState').addEventListener('click',()=>{
-  $('stateDetail').classList.add('hidden');
-
-  $('states').scrollIntoView({behavior:'smooth'});
-});
-
+ 
 
 /* =====================================
    CENTRAL ROYAL TREASURY
