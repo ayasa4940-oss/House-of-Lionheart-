@@ -670,7 +670,8 @@ window.adminSection = async function(section){
   members: 'MEMBER MANAGEMENT',
   treasury: 'ROYAL TREASURY',
   states: 'STATE MANAGEMENT',
-  regions: 'REGION MANAGEMENT'
+  regions: 'REGION MANAGEMENT',
+factories: 'FACTORY MANAGEMENT'
  };
 
  const title = sections[section];
@@ -705,7 +706,11 @@ window.adminSection = async function(section){
   await loadAdminRegions();
   return;
  }
- 
+
+ if(section === 'factories'){
+  await loadAdminFactories();
+  return;
+ }
 
  workspace.innerHTML = `
   <div class="panel">
