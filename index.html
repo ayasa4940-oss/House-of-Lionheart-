@@ -1912,6 +1912,255 @@ window.deleteTreasuryTransaction = async function(id){
   }
 };
 
+ 
+/* =================================
+   STATE MANAGEMENT
+================================= */
+
+async function loadAdminStates(){
+
+ const workspace = $('adminWorkspace');
+
+ if(!workspace || !isAdmin) return;
+
+ workspace.innerHTML = `
+  <h3>STATE MANAGEMENT</h3>
+  <div class="empty">Memuat daftar State...</div>
+ `;
+
+ try{
+
+  const {data,error} = await supabase
+   .from('states')
+   .select('id,name,description,symbol,created_at')
+   .order('name',{ascending:true});
+
+  if(error) throw error;
+
+  workspace.innerHTML = `
+   <h3>STATE MANAGEMENT</h3>
+
+   <div class="panel">
+    <h3>ADD NEW STATE</h3>
+
+    <form id="stateForm">
+
+     <label>State Name</label>
+     <input
+      id="stateName"
+      type="text"
+      maxlength="100"
+      required
+      placeholder="Enter state name"
+     >
+
+     <label>Description</label>
+     <textarea
+      id="stateDescription"
+      maxlength="1000"
+      placeholder="Enter state description"
+     ></textarea>
+
+     <label>State Symbol</label>
+     <input
+      id="stateSymbol"
+      type="text"
+      maxlength="20"
+      placeholder="Enter state symbol"
+     >
+
+     <button type="submit">SAVE STATE</button>
+
+    </form>
+   </div>
+
+   <h3>REGISTERED STATES (${data.length})</h3>
+
+   <div class="directory">
+    ${data.length ? data.map(state=>`
+     <article class="admin-card">
+
+      <h3>
+       ${escapeHTML(state.symbol || '')}
+       ${escapeHTML(state.name)}
+      </h3>
+
+      <p>${escapeHTML(state.description || '')}</p>
+
+      <button
+       type="button"
+       onclick="editAdminState('${state.id}')">
+       EDIT STATE
+      </button>
+
+      <button
+       type="button"
+       onclick="deleteAdminState('${state.id}')">
+       DELETE STATE
+      </button>
+
+     </article>
+    `).join('') : `
+     <div class="empty">Belum ada State terdaftar.</div>
+    `}
+   </div>
+  `;
+
+  $('stateForm').addEventListener('submit',saveAdminState);
+
+ }catch(error){
+
+  console.error(error);
+
+  workspace.innerHTML = `
+   <div class="empty">
+    Gagal memuat State: ${escapeHTML(error.message)}
+   </div>
+  `;
+ }
+}
+
+
+/* =================================
+   SAVE NEW STATE
+================================= */
+
+async function saveAdminState(event){
+
+ event.preventDefault();
+
+ if(!isAdmin) return;
+
+ const name = $('stateName').value.trim();
+ const description = $('stateDescription').value.trim();
+ const symbol = $('stateSymbol').value.trim();
+
+ if(!name){
+  alert('Nama State wajib diisi.');
+  return;
+ }
+
+ try{
+
+  const {error} = await supabase
+   .from('states')
+   .insert({
+    name,
+    description,
+    symbol
+   });
+
+  if(error) throw error;
+
+  alert('State berhasil ditambahkan.');
+
+  await loadAdminStates();
+
+ }catch(error){
+
+  console.error(error);
+  alert('Gagal menambahkan State: '+error.message);
+ }
+}
+
+
+/* =================================
+   EDIT STATE
+================================= */
+
+window.editAdminState = async function(id){
+
+ if(!isAdmin) return;
+
+ const {data,error} = await supabase
+  .from('states')
+  .select('id,name,description,symbol')
+  .eq('id',id)
+  .single();
+
+ if(error){
+  alert('Gagal mengambil data State: '+error.message);
+  return;
+ }
+
+ const name = prompt('Nama State:',data.name);
+ if(name === null) return;
+
+ const description = prompt(
+  'Deskripsi State:',
+  data.description || ''
+ );
+ if(description === null) return;
+
+ const symbol = prompt(
+  'Simbol State:',
+  data.symbol || ''
+ );
+ if(symbol === null) return;
+
+ if(!name.trim()){
+  alert('Nama State wajib diisi.');
+  return;
+ }
+
+ try{
+
+  const {error:updateError} = await supabase
+   .from('states')
+   .update({
+    name:name.trim(),
+    description:description.trim(),
+    symbol:symbol.trim()
+   })
+   .eq('id',id);
+
+  if(updateError) throw updateError;
+
+  alert('State berhasil diperbarui.');
+
+  await loadAdminStates();
+
+ }catch(error){
+
+  alert('Gagal memperbarui State: '+error.message);
+ }
+};
+
+
+/* =================================
+   DELETE STATE
+================================= */
+
+window.deleteAdminState = async function(id){
+
+ if(!isAdmin) return;
+
+ if(!confirm(
+  'Apakah kamu yakin ingin menghapus State ini?'
+ )) return;
+
+ try{
+
+  const {error} = await supabase
+   .from('states')
+   .delete()
+   .eq('id',id);
+
+  if(error) throw error;
+
+  alert('State berhasil dihapus.');
+
+  await loadAdminStates();
+
+ }catch(error){
+
+  console.error(error);
+
+  alert('Gagal menghapus State: '+error.message);
+ }
+};
+
+
  /* =====================================
    MEMBERSHIP APPLICATION
 ===================================== */
