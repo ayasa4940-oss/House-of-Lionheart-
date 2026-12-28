@@ -249,6 +249,109 @@ footer small{display:block;margin-top:20px;color:#b8b0a2}
  .emblem{font-size:30px;letter-spacing:3px}
  header h1{letter-spacing:2px}
 }
+
+/* =====================================
+   COMPACT REGION & FACTORY DISPLAY
+===================================== */
+
+/* Daftar Region */
+.region-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+/* Kartu Region */
+.region-grid > .card {
+  padding: 8px;
+  margin: 0;
+}
+
+/* Tombol Region */
+.region-grid .state-button {
+  padding: 10px;
+  min-height: auto;
+}
+
+.region-grid .state-button h3 {
+  font-size: 17px;
+  margin: 5px 0;
+}
+
+.region-grid .state-button p {
+  font-size: 12px;
+  margin: 4px 0;
+}
+
+.region-grid .symbol {
+  font-size: 25px;
+}
+
+/* Area Factory */
+.region-factories {
+  padding: 8px;
+  margin-top: 6px;
+}
+
+/* Kartu Factory */
+.region-factories .card {
+  padding: 8px;
+  margin: 5px 0;
+}
+
+/* Teks Factory */
+.region-factories h3 {
+  font-size: 16px;
+  margin: 5px 0;
+}
+
+.region-factories p {
+  font-size: 13px;
+  margin: 4px 0;
+}
+
+/* Tampilan HP */
+@media (max-width: 600px) {
+
+  .region-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .region-grid > .card {
+    padding: 5px;
+  }
+
+  .region-grid .state-button {
+    padding: 7px;
+  }
+
+  .region-grid .state-button h3 {
+    font-size: 14px;
+  }
+
+  .region-grid .state-button p {
+    font-size: 11px;
+  }
+
+  .region-factories {
+    padding: 5px;
+  }
+
+  .region-factories .card {
+    padding: 6px;
+  }
+
+  .region-factories h3 {
+    font-size: 14px;
+  }
+
+  .region-factories p {
+    font-size: 11px;
+  }
+}
+ 
 </style>
 </head>
 
