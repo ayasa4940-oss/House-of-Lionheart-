@@ -3294,14 +3294,14 @@ window.editAdminFactory = async function(id){
  const wage = prompt('Worker Wage (USD):',data.wage);
  if(wage === null) return;
 
- const levelInput = prompt('Factory Level:',data.level);
- if(levelInput === null) return;
+ const profileUrl = prompt(
+  'Factory Profile URL:',
+  data.profile_url || ''
+ );
 
- const level = Number(levelInput);
+ if(profileUrl === null) return;
 
- if(!name.trim() || !wage.trim() ||
-    !Number.isInteger(level) || level < 1){
-
+ if(!name.trim() || !wage.trim() || !profileUrl.trim()){
   alert('Data Factory tidak valid.');
   return;
  }
@@ -3314,7 +3314,7 @@ window.editAdminFactory = async function(id){
     name:name.trim(),
     region:region.trim(),
     wage:wage.trim(),
-    level
+    profile_url:profileUrl.trim()
    })
    .eq('id',id);
 
@@ -3331,7 +3331,6 @@ window.editAdminFactory = async function(id){
   alert('Gagal memperbarui Factory: '+error.message);
  }
 };
-
 
 /* =================================
    DELETE FACTORY
