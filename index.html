@@ -1889,7 +1889,6 @@ async function openState(stateId) {
 
 }
 
-
 /* =====================================
    OPEN REGION AND FACTORIES
 ===================================== */
@@ -1918,7 +1917,7 @@ async function openRegion(regionName, target) {
     // AMBIL FACTORY BERDASARKAN NAMA REGION
     const {data:factories,error} = await supabase
       .from('factories')
-      .select('id,name,region,wage,level')
+      .select('id,name,region,wage,profile_url')
       .eq('region',regionName)
       .order('name',{ascending:true});
 
@@ -1958,10 +1957,16 @@ async function openRegion(regionName, target) {
               $${escapeHTML(factory.wage)}
             </p>
 
-            <p>
-              Factory Level:
-              ${escapeHTML(factory.level)}
-            </p>
+            ${factory.profile_url ? `
+              <p>
+                <a
+                  href="${safeURL(factory.profile_url)}"
+                  target="_blank"
+                  rel="noopener noreferrer">
+                  VIEW FACTORY PROFILE ↗
+                </a>
+              </p>
+            ` : ''}
 
           </article>
 
@@ -1985,7 +1990,6 @@ async function openRegion(regionName, target) {
   }
 
 }
-
 
 /* =====================================
    REGION CLICK EVENT
