@@ -2461,6 +2461,324 @@ window.deleteAdminRegion = async function(id){
  }
 };
 
+ 
+/* =================================
+   FACTORY MANAGEMENT
+================================= */
+
+async function loadAdminFactories(){
+
+ if(!isAdmin) return;
+
+ const workspace = $('adminWorkspace');
+ if(!workspace) return;
+
+ workspace.innerHTML = `
+  <h3>FACTORY MANAGEMENT</h3>
+  <div class="empty">Memuat data pabrik...</div>
+ `;
+
+ try{
+
+  const {data:regions,error:regionError} = await supabase
+   .from('regions')
+   .select('name')
+   .order('name');
+
+  if(regionError) throw regionError;
+
+  const {data:factories,error} = await supabase
+   .from('factories')
+   .select('id,region,name,wage,level,created_at')
+   .order('name');
+
+  if(error) throw error;
+
+  workspace.innerHTML = `
+   <h3>FACTORY MANAGEMENT</h3>
+
+   <div class="panel">
+    <h3>ADD NEW FACTORY</h3>
+
+    <form id="adminFactoryForm">
+
+     <label>Factory Name</label>
+     <input
+      id="adminFactoryName"
+      type="text"
+      maxlength="150"
+      required
+      placeholder="Enter factory name"
+     >
+
+     <label>Region</label>
+     <select id="adminFactoryRegion" required>
+      <option value="">-- Select Region --</option>
+      ${(regions || []).map(region=>`
+       <option value="${escapeHTML(region.name)}">
+        ${escapeHTML(region.name)}
+       </option>
+      `).join('')}
+     </select>
+
+     <label>Worker Wage (USD)</label>
+     <input
+      id="adminFactoryWage"
+      type="text"
+      required
+      placeholder="Example: 35000"
+     >
+
+     <label>Factory Level</label>
+     <input
+      id="adminFactoryLevel"
+      type="number"
+      min="1"
+      step="1"
+      required
+      placeholder="Example: 120"
+     >
+
+     <button id="adminFactorySubmit" type="submit">
+      SAVE FACTORY
+     </button>
+
+    </form>
+   </div>
+
+   <h3>FACTORY DIRECTORY (${factories.length})</h3>
+
+   <div class="directory">
+
+    ${factories.length ? factories.map(factory=>`
+     <article class="admin-card">
+
+      <h3>${escapeHTML(factory.name)}</h3>
+
+      <p class="role">
+       REGION: ${escapeHTML(factory.region)}
+      </p>
+
+      <p>Worker Wage: $${escapeHTML(factory.wage)}</p>
+
+      <p>Factory Level: ${factory.level}</p>
+
+      <button
+       type="button"
+       onclick="editAdminFactory(${factory.id})">
+       EDIT FACTORY
+      </button>
+
+      <button
+       type="button"
+       onclick="deleteAdminFactory(${factory.id})">
+       DELETE FACTORY
+      </button>
+
+     </article>
+    `).join('') : `
+     <div class="empty">Belum ada pabrik terdaftar.</div>
+    `}
+
+   </div>
+  `;
+
+  $('adminFactoryForm').addEventListener(
+   'submit',
+   saveAdminFactory
+  );
+
+ }catch(error){
+
+  console.error('Factory Management:',error);
+
+  workspace.innerHTML = `
+   <div class="empty">
+    Gagal memuat Factory Management:
+    ${escapeHTML(error.message)}
+   </div>
+  `;
+ }
+}
+
+
+/* =================================
+   SAVE FACTORY
+================================= */
+
+async function saveAdminFactory(event){
+
+ event.preventDefault();
+
+ if(!isAdmin) return;
+
+ const name = $('adminFactoryName').value.trim();
+ const region = $('adminFactoryRegion').value;
+ const wage = $('adminFactoryWage').value.trim();
+ const level = Number($('adminFactoryLevel').value);
+
+ if(!name || !region || !wage ||
+    !Number.isInteger(level) || level < 1){
+
+  alert('Periksa kembali seluruh data pabrik.');
+  return;
+ }
+
+ const button = $('adminFactorySubmit');
+
+ button.disabled = true;
+ button.textContent = 'SAVING...';
+
+ try{
+
+  const {error} = await supabase
+   .from('factories')
+   .insert({
+    name,
+    region,
+    wage,
+    level
+   });
+
+  if(error) throw error;
+
+  alert('Factory berhasil ditambahkan.');
+
+  await loadAdminFactories();
+
+ }catch(error){
+
+  console.error(error);
+
+  alert('Gagal menyimpan Factory: '+error.message);
+
+  button.disabled = false;
+  button.textContent = 'SAVE FACTORY';
+ }
+}
+
+
+/* =================================
+   EDIT FACTORY
+================================= */
+
+window.editAdminFactory = async function(id){
+
+ if(!isAdmin) return;
+
+ const {data,error} = await supabase
+  .from('factories')
+  .select('*')
+  .eq('id',id)
+  .single();
+
+ if(error || !data){
+  alert('Data Factory tidak ditemukan.');
+  return;
+ }
+
+ const name = prompt('Factory Name:',data.name);
+ if(name === null) return;
+
+ const {data:regions,error:regionError} = await supabase
+  .from('regions')
+  .select('name')
+  .order('name');
+
+ if(regionError){
+  alert('Gagal memuat Region.');
+  return;
+ }
+
+ const region = prompt(
+  'Region yang tersedia:\n'+
+  regions.map(item=>item.name).join('\n'),
+  data.region
+ );
+
+ if(region === null) return;
+
+ if(!regions.some(item=>item.name === region.trim())){
+  alert('Region tidak ditemukan.');
+  return;
+ }
+
+ const wage = prompt('Worker Wage (USD):',data.wage);
+ if(wage === null) return;
+
+ const levelInput = prompt('Factory Level:',data.level);
+ if(levelInput === null) return;
+
+ const level = Number(levelInput);
+
+ if(!name.trim() || !wage.trim() ||
+    !Number.isInteger(level) || level < 1){
+
+  alert('Data Factory tidak valid.');
+  return;
+ }
+
+ try{
+
+  const {error:updateError} = await supabase
+   .from('factories')
+   .update({
+    name:name.trim(),
+    region:region.trim(),
+    wage:wage.trim(),
+    level
+   })
+   .eq('id',id);
+
+  if(updateError) throw updateError;
+
+  alert('Factory berhasil diperbarui.');
+
+  await loadAdminFactories();
+
+ }catch(error){
+
+  console.error(error);
+
+  alert('Gagal memperbarui Factory: '+error.message);
+ }
+};
+
+
+/* =================================
+   DELETE FACTORY
+================================= */
+
+window.deleteAdminFactory = async function(id){
+
+ if(!isAdmin) return;
+
+ if(!confirm(
+  'Apakah kamu yakin ingin menghapus Factory ini?'
+ )) return;
+
+ try{
+
+  const {error} = await supabase
+   .from('factories')
+   .delete()
+   .eq('id',id);
+
+  if(error) throw error;
+
+  alert('Factory berhasil dihapus.');
+
+  await loadAdminFactories();
+
+ }catch(error){
+
+  console.error(error);
+
+  alert('Gagal menghapus Factory: '+error.message);
+ }
+};
+
+
 
  /* =====================================
    MEMBERSHIP APPLICATION
