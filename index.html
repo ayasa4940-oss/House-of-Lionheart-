@@ -3042,7 +3042,7 @@ window.deleteAdminRegion = async function(id){
  }
 };
 
- 
+
 /* =================================
    FACTORY MANAGEMENT
 ================================= */
@@ -3070,7 +3070,7 @@ async function loadAdminFactories(){
 
   const {data:factories,error} = await supabase
    .from('factories')
-   .select('id,region,name,wage,level,created_at')
+   .select('id,region,name,wage,profile_url,created_at')
    .order('name');
 
   if(error) throw error;
@@ -3110,14 +3110,12 @@ async function loadAdminFactories(){
       placeholder="Example: 35000"
      >
 
-     <label>Factory Level</label>
+     <label>Factory Profile URL</label>
      <input
-      id="adminFactoryLevel"
-      type="number"
-      min="1"
-      step="1"
+      id="adminFactoryProfile"
+      type="url"
       required
-      placeholder="Example: 120"
+      placeholder="https://..."
      >
 
      <button id="adminFactorySubmit" type="submit">
@@ -3134,15 +3132,26 @@ async function loadAdminFactories(){
     ${factories.length ? factories.map(factory=>`
      <article class="admin-card">
 
-      <h3>${escapeHTML(factory.name)}</h3>
+      <h3>🏭 ${escapeHTML(factory.name)}</h3>
 
       <p class="role">
        REGION: ${escapeHTML(factory.region)}
       </p>
 
-      <p>Worker Wage: $${escapeHTML(factory.wage)}</p>
+      <p>
+       Worker Wage: $${escapeHTML(factory.wage)}
+      </p>
 
-      <p>Factory Level: ${factory.level}</p>
+      <p>
+       ${factory.profile_url ? `
+        <a
+         href="${escapeHTML(safeURL(factory.profile_url))}"
+         target="_blank"
+         rel="noopener noreferrer">
+         VIEW FACTORY PROFILE ↗
+        </a>
+       ` : 'Profile URL belum tersedia.'}
+      </p>
 
       <button
        type="button"
@@ -3181,7 +3190,6 @@ async function loadAdminFactories(){
   `;
  }
 }
-
 
 /* =================================
    SAVE FACTORY
