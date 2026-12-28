@@ -326,8 +326,91 @@ footer small{display:block;margin-top:20px;color:#b8b0a2}
   .region-factories .admin-card p {
     font-size: 9px !important;
   }
-}
+
  
+/* =====================================
+   COMPACT ROYAL CENTRAL ADMINISTRATION
+===================================== */
+
+/* Grid administrasi */
+#administrationList {
+  gap: 6px !important;
+}
+
+/* Kartu Administrator */
+#administrationList .admin-card {
+  padding: 8px 10px !important;
+  margin: 3px 0 !important;
+  text-align: center;
+}
+
+/* Ikon */
+#administrationList .admin-card .symbol {
+  font-size: 20px !important;
+}
+
+/* Nama Administrator */
+#administrationList .admin-card h3 {
+  font-size: 13px !important;
+  margin: 5px 0 !important;
+}
+
+/* Jabatan */
+#administrationList .admin-card .role {
+  font-size: 9px !important;
+  line-height: 1.4 !important;
+  margin-top: 3px !important;
+}
+
+/* Link profil */
+#administrationList .admin-card a {
+  font-size: 10px !important;
+  display: inline-block;
+  margin-top: 5px !important;
+}
+
+/* Informasi tambahan */
+#administrationList .admin-card p {
+  font-size: 10px !important;
+  margin: 3px 0 !important;
+  line-height: 1.4 !important;
+}
+
+/* Waktu pembaruan */
+#administrationUpdated {
+  font-size: 9px !important;
+  margin-top: 7px !important;
+}
+
+/* Khusus HP */
+@media(max-width:600px) {
+
+  #administrationList {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+
+  #administrationList .admin-card {
+    padding: 6px !important;
+  }
+
+  #administrationList .admin-card .symbol {
+    font-size: 17px !important;
+  }
+
+  #administrationList .admin-card h3 {
+    font-size: 11px !important;
+  }
+
+  #administrationList .admin-card .role {
+    font-size: 8px !important;
+  }
+
+  #administrationList .admin-card a {
+    font-size: 9px !important;
+  }
+}
+
 </style>
 </head>
 
