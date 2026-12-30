@@ -248,9 +248,11 @@ async function checkChatAdmin(){
   }
 
   if(!session){
-    console.log('Tidak ada sesi admin di Treasury.');
-    return;
-  }
+  alert('TES 1: Sesi admin tidak ditemukan.');
+  return;
+}
+
+alert('TES 1 BERHASIL: Sesi login ditemukan.');
 
   console.log('Sesi ditemukan:',session.user.id);
 
@@ -268,8 +270,9 @@ async function checkChatAdmin(){
 
   isChatAdmin = !!data;
 
-  console.log('Status admin:',isChatAdmin);
-}
+alert('TES 2: Status admin = ' + isChatAdmin);
+
+console.log('Status admin:',isChatAdmin);
 
 function showChatRoom(name){
   chatIdentity.hidden = true;
