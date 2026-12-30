@@ -411,12 +411,17 @@ const chatChannel = supabase
   )
   .subscribe();
 
-const savedChatName = localStorage.getItem(chatNameKey);
+async function initializeChat(){
+  await checkChatAdmin();
 
-if(savedChatName){
-  showChatRoom(savedChatName);
+  const savedChatName = localStorage.getItem(chatNameKey);
+
+  if(savedChatName){
+    showChatRoom(savedChatName);
+  }
 }
 
+initializeChat();
 load();
 </script>
 </body>
