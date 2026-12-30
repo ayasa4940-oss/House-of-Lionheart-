@@ -58,10 +58,51 @@ footer{text-align:center;border-top:1px solid var(--line);padding:25px;color:var
    <table>
     <thead><tr><th>TANGGAL</th><th>JENIS</th><th>KATEGORI &amp; KETERANGAN</th><th class="amount">NOMINAL</th></tr></thead>
     <tbody id="rows"></tbody>
-   </table>
+       </table>
+  </div>
+ </section>
+
+ <!-- PUBLIC CHAT -->
+ <section class="section" id="public-chat">
+  <h2>🦁 PUBLIC CHAT</h2>
+
+  <div class="notice">
+   Ruang obrolan publik House of Lionheart.
+   Gunakan nama akun Diplomacia agar pemain lain mengenali Anda.
+  </div>
+
+  <div id="chatIdentity">
+   <p class="chat-note">
+    Masukkan nama akun Diplomacia untuk mulai mengobrol.
+   </p>
+   <div class="toolbar">
+    <input id="chatName" maxlength="30"
+     placeholder="Masukkan nama akun Diplomacia...">
+    <button id="startChat" type="button">
+     MASUK KE PUBLIC CHAT
+    </button>
+   </div>
+  </div>
+
+  <div id="chatRoom" hidden>
+   <p class="chat-note">
+    Mengobrol sebagai:
+    <strong id="activeChatName"></strong>
+    <button id="changeChatName" type="button">GANTI NAMA</button>
+   </p>
+
+   <div id="chatStatus" class="status">Menghubungkan chat...</div>
+   <div id="chatMessages" class="chat-box chat-messages"></div>
+
+   <form id="chatForm" class="chat-form">
+    <textarea id="chatMessage" maxlength="500"
+     placeholder="Tulis pesan..." required></textarea>
+    <button type="submit" id="sendChat">KIRIM PESAN</button>
+   </form>
   </div>
  </section>
 </main>
+
 <footer>HONOUR · SOVEREIGNTY · PROSPERITY<br><br>HOUSE OF LIONHEART • ROYAL TREASURY</footer>
 <script type="module">
 import { supabase } from './supabase.js';
