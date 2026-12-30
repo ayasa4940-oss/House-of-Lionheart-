@@ -29,6 +29,60 @@ th{color:var(--gold);font-size:11px;letter-spacing:1px}td{line-height:1.5}
 .amount{text-align:right;white-space:nowrap;font-weight:bold}.empty,.status{color:var(--muted);font:13px/1.7 Arial,sans-serif;padding:14px 0}
 footer{text-align:center;border-top:1px solid var(--line);padding:25px;color:var(--muted);font:10px Arial,sans-serif;letter-spacing:2px}
 @media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:14px}.section{padding:14px}}
+
+ /* PUBLIC CHAT */
+.chat-box{
+  background:#0c100d;
+  border:1px solid var(--line);
+  padding:14px;
+}
+.chat-messages{
+  height:350px;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  margin-bottom:15px;
+}
+.chat-message{
+  background:#1b241c;
+  border:1px solid #4c422d;
+  padding:12px;
+  border-radius:8px;
+  overflow-wrap:anywhere;
+}
+.chat-message strong{
+  color:var(--gold);
+  font:bold 13px Arial,sans-serif;
+}
+.chat-message p{
+  margin:7px 0;
+  font:14px/1.5 Arial,sans-serif;
+  white-space:pre-wrap;
+}
+.chat-message small{
+  color:var(--muted);
+  font:10px Arial,sans-serif;
+}
+.chat-form{
+  display:grid;
+  gap:10px;
+}
+.chat-form textarea{
+  width:100%;
+  min-height:75px;
+  resize:vertical;
+  font:13px Arial,sans-serif;
+  padding:10px 12px;
+  background:#0c100d;
+  color:#eee8d8;
+  border:1px solid var(--line);
+}
+.chat-note{
+  color:var(--muted);
+  font:11px/1.6 Arial,sans-serif;
+}
+ 
 </style>
 </head>
 <body>
