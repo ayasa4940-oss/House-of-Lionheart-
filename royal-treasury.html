@@ -236,9 +236,16 @@ const chatStatus = $('chatStatus');
 let isChatAdmin = false;
 
 async function checkChatAdmin(){
-  const {data:{user}} = await supabase.auth.getUser();
+  const {data:{user},error:userError} = await supabase.auth.getUser();
+
+  if(userError){
+    alert('Gagal membaca sesi login: ' + userError.message);
+    isChatAdmin = false;
+    return;
+  }
 
   if(!user){
+    alert('Sesi admin tidak ditemukan. Silakan login kembali.');
     isChatAdmin = false;
     return;
   }
@@ -250,7 +257,19 @@ async function checkChatAdmin(){
     .eq('role','admin')
     .maybeSingle();
 
-  isChatAdmin = !error && !!data;
+  if(error){
+    alert('Gagal memeriksa hak admin: ' + error.message);
+    isChatAdmin = false;
+    return;
+  }
+
+  isChatAdmin = !!data;
+
+  if(!isChatAdmin){
+    alert('Login terdeteksi, tetapi akun ini tidak ditemukan sebagai admin di admin_roles.');
+  }else{
+    alert('Admin terdeteksi! Tombol HAPUS seharusnya muncul.');
+  }
 }
 
 function showChatRoom(name){
