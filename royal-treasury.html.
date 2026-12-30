@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10130f">
+<title>Royal Treasury | House of Lionheart</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e0c;--panel:#151a15;--gold:#d8bd78;--muted:#b9b09a;--line:#75613a;--green:#9dcea0;--red:#e6a098}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#263328 0,#0b0e0c 55%);color:#eee8d8;font-family:Georgia,serif}
+header{text-align:center;padding:34px 16px 24px;border-bottom:1px solid var(--line);background:#090d0bd9}
+.crest{font-size:32px;color:var(--gold)}.eyebrow{font:11px Arial,sans-serif;letter-spacing:4px;color:var(--gold);margin-top:12px}
+h1{font-weight:normal;letter-spacing:2px;color:#f0dba6;margin:12px 0 6px;font-size:clamp(25px,5vw,38px)}
+.sub{color:var(--muted);font:11px Arial,sans-serif;letter-spacing:2px}
+main{width:min(1050px,92%);margin:28px auto 55px}
+.notice{border:1px solid var(--line);background:#151a15;padding:12px 15px;color:var(--muted);font:12px/1.7 Arial,sans-serif;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat,.section{background:#151a15;border:1px solid var(--line);padding:18px}
+.stat small{display:block;color:var(--muted);font:10px Arial,sans-serif;letter-spacing:1.3px}
+.stat strong{display:block;color:var(--gold);font-size:clamp(16px,3vw,23px);margin-top:12px;overflow-wrap:anywhere}
+.income{color:var(--green)!important}.expense{color:var(--red)!important}
+.section{margin-top:18px}.section h2{font-weight:normal;color:var(--gold);font-size:19px;margin:0 0 14px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+input,select,button{font:13px Arial,sans-serif;padding:10px 12px;background:#0c100d;color:#eee8d8;border:1px solid var(--line)}
+button{cursor:pointer;color:#17130b;background:var(--gold);font-weight:bold}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px;font:13px Arial,sans-serif}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #4c422d;vertical-align:top}
+th{color:var(--gold);font-size:11px;letter-spacing:1px}td{line-height:1.5}
+.amount{text-align:right;white-space:nowrap;font-weight:bold}.empty,.status{color:var(--muted);font:13px/1.7 Arial,sans-serif;padding:14px 0}
+footer{text-align:center;border-top:1px solid var(--line);padding:25px;color:var(--muted);font:10px Arial,sans-serif;letter-spacing:2px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:14px}.section{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="crest">🏯 ♛ 🦁 ♛ 🏯</div>
+ <div class="eyebrow">HOUSE OF LIONHEART</div>
+ <h1>ROYAL TREASURY</h1>
+ <div class="sub">FINANCIAL TRANSPARENCY &amp; ACCOUNTABILITY</div>
+</header>
+<main>
+ <div class="notice">Laporan keuangan resmi House of Lionheart. Halaman ini bersifat publik dan hanya menampilkan data; pengunjung tidak dapat menambah, mengubah, atau menghapus transaksi.</div>
+ <div class="stats">
+  <div class="stat"><small>TOTAL PEMASUKAN</small><strong id="income" class="income">Memuat…</strong></div>
+  <div class="stat"><small>TOTAL PENGELUARAN</small><strong id="expense" class="expense">Memuat…</strong></div>
+  <div class="stat"><small>SALDO TREASURY</small><strong id="balance">Memuat…</strong></div>
+  <div class="stat"><small>JUMLAH TRANSAKSI</small><strong id="count">—</strong></div>
+ </div>
+ <section class="section">
+  <h2>RIWAYAT TRANSAKSI</h2>
+  <div class="toolbar">
+   <input id="search" type="search" placeholder="Cari kategori atau keterangan…" aria-label="Cari transaksi">
+   <select id="type"><option value="all">Semua transaksi</option><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select>
+   <button id="refresh" type="button">PERBARUI</button>
+  </div>
+  <div id="status" class="status" role="status">Menghubungkan ke laporan…</div>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>TANGGAL</th><th>JENIS</th><th>KATEGORI &amp; KETERANGAN</th><th class="amount">NOMINAL</th></tr></thead>
+    <tbody id="rows"></tbody>
+   </table>
+  </div>
+ </section>
+</main>
+<footer>HONOUR · SOVEREIGNTY · PROSPERITY<br><br>HOUSE OF LIONHEART • ROYAL TREASURY</footer>
+<script type="module">
+import { supabase } from './supabase.js';
+const $ = id => document.getElementById(id);
+const rupiah = value => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(value)||0);
+const dateText = value => {
+  if(!value) return '—';
+  const [y,m,d] = String(value).slice(0,10).split('-').map(Number);
+  return new Date(y,m-1,d).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'});
+};
+let transactions = [];
+function render(){
+  const query = $('search').value.trim().toLocaleLowerCase('id-ID');
+  const type = $('type').value;
+  const visible = transactions.filter(item =>
+    (type==='all'||item.transaction_type===type) &&
+    (`${item.category||''} ${item.description||''}`.toLocaleLowerCase('id-ID').includes(query))
+  );
+  $('rows').replaceChildren();
+  if(!visible.length){
+    const tr=document.createElement('tr'),td=document.createElement('td');
+    td.colSpan=4;td.className='empty';td.textContent='Tidak ada transaksi yang cocok.';
+    tr.append(td);$('rows').append(tr);return;
+  }
+  for(const item of visible){
+    const tr=document.createElement('tr');
+    const date=document.createElement('td');date.textContent=dateText(item.transaction_date);
+    const kind=document.createElement('td');kind.textContent=item.transaction_type==='income'?'PEMASUKAN':'PENGELUARAN';kind.className=item.transaction_type==='income'?'income':'expense';
+    const desc=document.createElement('td');
+    const category=document.createElement('strong');category.textContent=item.category||'Tanpa kategori';
+    const detail=document.createElement('div');detail.textContent=item.description||'';
+    desc.append(category,detail);
+    const amount=document.createElement('td');amount.className='amount '+(item.transaction_type==='income'?'income':'expense');amount.textContent=rupiah(item.amount);
+    tr.append(date,kind,desc,amount);$('rows').append(tr);
+  }
+}
+async function load(){
+  $('status').textContent='Memuat data laporan…';
+  $('refresh').disabled=true;
+  try{
+    const {data,error}=await supabase.from('treasury_transactions')
+      .select('id,transaction_type,category,description,amount,transaction_date,created_at')
+      .order('transaction_date',{ascending:false}).order('created_at',{ascending:false});
+    if(error) throw error;
+    transactions=data||[];
+    let income=0,expense=0;
+    for(const item of transactions){
+      const amount=Number(item.amount)||0;
+      if(item.transaction_type==='income') income+=amount;
+      else if(item.transaction_type==='expense') expense+=amount;
+    }
+    $('income').textContent=rupiah(income);
+    $('expense').textContent=rupiah(expense);
+    $('balance').textContent=rupiah(income-expense);
+    $('balance').className=income-expense<0?'expense':'';
+    $('count').textContent=transactions.length.toLocaleString('id-ID');
+    $('status').textContent=`Menampilkan ${transactions.length.toLocaleString('id-ID')} transaksi.`;
+    render();
+  }catch(error){
+    console.error(error);
+    $('status').textContent='Laporan belum dapat dimuat. Periksa izin baca publik tabel treasury_transactions di Supabase. Detail: '+(error.message||'Kesalahan tidak diketahui');
+  }finally{$('refresh').disabled=false;}
+}
+$('search').addEventListener('input',render);
+$('type').addEventListener('change',render);
+$('refresh').addEventListener('click',load);
+load();
+</script>
+</body>
+</html>
