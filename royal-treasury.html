@@ -66,7 +66,7 @@ footer{text-align:center;border-top:1px solid var(--line);padding:25px;color:var
 <script type="module">
 import { supabase } from './supabase.js';
 const $ = id => document.getElementById(id);
-const rupiah = value => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value)||0);
+const rupiah = value => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:0}).format(Number(value)||0);
 const dateText = value => {
   if(!value) return '—';
   const [y,m,d] = String(value).slice(0,10).split('-').map(Number);
