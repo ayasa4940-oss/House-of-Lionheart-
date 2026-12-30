@@ -220,9 +220,152 @@ async function load(){
     $('status').textContent='Laporan belum dapat dimuat. Periksa izin baca publik tabel treasury_transactions di Supabase. Detail: '+(error.message||'Kesalahan tidak diketahui');
   }finally{$('refresh').disabled=false;}
 }
+
 $('search').addEventListener('input',render);
 $('type').addEventListener('change',render);
 $('refresh').addEventListener('click',load);
+
+// ===== PUBLIC CHAT =====
+const chatNameKey = 'lionheart_chat_name';
+
+const chatNameInput = $('chatName');
+const chatIdentity = $('chatIdentity');
+const chatRoom = $('chatRoom');
+const chatMessages = $('chatMessages');
+const chatStatus = $('chatStatus');
+
+function showChatRoom(name){
+  chatIdentity.hidden = true;
+  chatRoom.hidden = false;
+  $('activeChatName').textContent = name;
+  loadChatMessages();
+}
+
+function formatChatTime(value){
+  return new Date(value).toLocaleString('id-ID',{
+    day:'2-digit',
+    month:'short',
+    hour:'2-digit',
+    minute:'2-digit'
+  });
+}
+
+function addChatMessage(item){
+  const box = document.createElement('div');
+  box.className = 'chat-message';
+
+  const name = document.createElement('strong');
+  name.textContent = item.display_name;
+
+  const message = document.createElement('p');
+  message.textContent = item.message;
+
+  const time = document.createElement('small');
+  time.textContent = formatChatTime(item.created_at);
+
+  box.append(name,message,time);
+  chatMessages.append(box);
+}
+
+async function loadChatMessages(){
+  chatStatus.textContent = 'Memuat pesan...';
+
+  const {data,error} = await supabase
+    .from('public_chat')
+    .select('id,display_name,message,created_at')
+    .order('created_at',{ascending:true})
+    .limit(100);
+
+  if(error){
+    chatStatus.textContent = 'Chat belum dapat dimuat.';
+    console.error(error);
+    return;
+  }
+
+  chatMessages.replaceChildren();
+
+  for(const item of data || []){
+    addChatMessage(item);
+  }
+
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+  chatStatus.textContent = 'Chat aktif.';
+}
+
+$('startChat').addEventListener('click',()=>{
+  const name = chatNameInput.value.trim();
+
+  if(name.length < 2 || name.length > 30){
+    alert('Nama harus terdiri dari 2 sampai 30 karakter.');
+    return;
+  }
+
+  localStorage.setItem(chatNameKey,name);
+  showChatRoom(name);
+});
+
+$('changeChatName').addEventListener('click',()=>{
+  const oldName = localStorage.getItem(chatNameKey) || '';
+
+  chatNameInput.value = oldName;
+  localStorage.removeItem(chatNameKey);
+
+  chatRoom.hidden = true;
+  chatIdentity.hidden = false;
+});
+
+$('chatForm').addEventListener('submit',async(event)=>{
+  event.preventDefault();
+
+  const name = localStorage.getItem(chatNameKey);
+  const message = $('chatMessage').value.trim();
+
+  if(!name){
+    alert('Silakan isi nama terlebih dahulu.');
+    return;
+  }
+
+  if(!message || message.length > 500) return;
+
+  $('sendChat').disabled = true;
+
+  try{
+    const {error} = await supabase
+      .from('public_chat')
+      .insert({display_name:name,message:message});
+
+    if(error) throw error;
+
+    $('chatMessage').value = '';
+    await loadChatMessages();
+
+  }catch(error){
+    alert('Pesan gagal dikirim. Silakan coba lagi.');
+    console.error(error);
+
+  }finally{
+    $('sendChat').disabled = false;
+  }
+});
+
+// Realtime chat
+const chatChannel = supabase
+  .channel('lionheart-public-chat')
+  .on(
+    'postgres_changes',
+    {event:'INSERT',schema:'public',table:'public_chat'},
+    ()=>{
+      if(!chatRoom.hidden) loadChatMessages();
+    }
+  )
+  .subscribe();
+
+const savedChatName = localStorage.getItem(chatNameKey);
+
+if(savedChatName){
+  showChatRoom(savedChatName);
+}
+
 load();
 </script>
 </body>
