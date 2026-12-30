@@ -236,40 +236,39 @@ const chatStatus = $('chatStatus');
 let isChatAdmin = false;
 
 async function checkChatAdmin(){
-  const {data:{user},error:userError} = await supabase.auth.getUser();
 
-  if(userError){
-    alert('Gagal membaca sesi login: ' + userError.message);
-    isChatAdmin = false;
+  isChatAdmin = false;
+
+  const {data:{session},error:sessionError} =
+    await supabase.auth.getSession();
+
+  if(sessionError){
+    console.error('Session error:',sessionError);
     return;
   }
 
-  if(!user){
-    alert('Sesi admin tidak ditemukan. Silakan login kembali.');
-    isChatAdmin = false;
+  if(!session){
+    console.log('Tidak ada sesi admin di Treasury.');
     return;
   }
+
+  console.log('Sesi ditemukan:',session.user.id);
 
   const {data,error} = await supabase
     .from('admin_roles')
     .select('role')
-    .eq('user_id',user.id)
+    .eq('user_id',session.user.id)
     .eq('role','admin')
     .maybeSingle();
 
   if(error){
-    alert('Gagal memeriksa hak admin: ' + error.message);
-    isChatAdmin = false;
+    console.error('Admin role error:',error);
     return;
   }
 
   isChatAdmin = !!data;
 
-  if(!isChatAdmin){
-    alert('Login terdeteksi, tetapi akun ini tidak ditemukan sebagai admin di admin_roles.');
-  }else{
-    alert('Admin terdeteksi! Tombol HAPUS seharusnya muncul.');
-  }
+  console.log('Status admin:',isChatAdmin);
 }
 
 function showChatRoom(name){
