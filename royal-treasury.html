@@ -434,8 +434,7 @@ const chatChannel = supabase
   )
   .subscribe();
 
-async function initializeChat(){
-  await checkChatAdmin();
+function initializeChat(){
 
   const savedChatName = localStorage.getItem(chatNameKey);
 
